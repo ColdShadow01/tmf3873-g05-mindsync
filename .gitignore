@@ -1,0 +1,9 @@
+# Local & live credentials (NEVER push these)
+config/db.php
+config/mail.php
+.env
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+.vscode/
