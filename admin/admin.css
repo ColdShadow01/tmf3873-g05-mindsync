@@ -1,0 +1,219 @@
+/*
+  MindSync - admin analytics styles
+  owner: Farid (feature/admin-analytics)
+
+  uses the SAME design tokens as the public storefront (assets css by Vickson + Izzat),
+  so colours, fonts, radius and dark mode match. dark mode: <html data-theme="dark">.
+  mobile first: normal rules are for phones, @media (min-width) adds bigger layouts.
+*/
+
+/* ---------- 1. design tokens, light mode (same values as the public site) ---------- */
+:root {
+  --blue: #2D6FE3;
+  --blue-dark: #1F56B8;
+  --blue-text: #2559C4;
+  --blue-soft: #EAF1FD;
+  --amber: #C77700;
+  --amber-ink: #8A4B00;
+  --amber-soft: #FFF4E0;
+  --teal: #0F7383;
+  --teal-text: #0F7383;
+  --teal-soft: #E3F3F5;
+  --red: #C62828;
+  --red-text: #C62828;
+  --red-soft: #FDECEC;
+
+  --ink: #1D1C1E;
+  --ink-muted: #55545A;
+  --line: #E2E5EC;
+  --bg: #F7F8FB;
+  --surface: #FFFFFF;
+  --surface-2: #EDEFF4;
+  --header-bg: rgba(255, 255, 255, .9);
+  --solid-bg: #1D1C1E;
+  --solid-ink: #FFFFFF;
+  --footer-bg: #1D1C1E;
+  --footer-ink: #D9D8DD;
+  --footer-muted: #A9A8AE;
+  --footer-line: #3A393E;
+
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-head: "Rubik", var(--font-body);
+
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow-sm: 0 1px 2px rgba(29, 28, 30, .06);
+  --shadow: 0 8px 24px rgba(29, 28, 30, .08);
+
+  --header-h: 64px;
+  color-scheme: light;
+}
+
+/* ---------- 1b. dark mode, same names, darker values ---------- */
+[data-theme="dark"] {
+  --blue-dark: #4A84EC;
+  --blue-text: #8DB2F8;
+  --blue-soft: #1A2741;
+  --amber-ink: #FFC266;
+  --amber-soft: #2E2310;
+  --teal-text: #5CC6D3;
+  --teal-soft: #10292D;
+  --red-text: #FF8A80;
+  --red-soft: #3A1D20;
+
+  --ink: #ECEEF2;
+  --ink-muted: #A6ACB8;
+  --line: #2B303A;
+  --bg: #0F1115;
+  --surface: #181B21;
+  --surface-2: #232730;
+  --header-bg: rgba(15, 17, 21, .86);
+  --solid-bg: #ECEEF2;
+  --solid-ink: #0F1115;
+  --footer-bg: #0A0B0E;
+  --footer-line: #23262D;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow: 0 8px 24px rgba(0, 0, 0, .45);
+  color-scheme: dark;
+}
+
+/* ---------- 2. basic reset ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color .25s, color .25s;
+}
+h1, h2 { font-family: var(--font-head); line-height: 1.15; margin: 0 0 .5em; letter-spacing: -.01em; }
+p { margin: 0 0 1em; }
+a { color: var(--blue-text); }
+svg { display: block; }
+button { font: inherit; }
+
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
+
+.skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 10px 14px;
+  background: var(--solid-bg); color: var(--solid-ink); border-radius: var(--radius-sm); }
+.skip-link:focus { top: 12px; }
+
+.container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+.icon { width: 20px; height: 20px; flex: none; }
+.text-blue { color: var(--blue-text); }
+
+/* ---------- 3. buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 10px 18px;
+  border: 2px solid transparent; border-radius: 999px;
+  font-weight: 600; font-size: 15px; text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: background-color .2s, border-color .2s, color .2s, transform .15s;
+}
+.btn:active { transform: scale(.97); }
+.btn-secondary { background: var(--surface); border-color: var(--blue-text); color: var(--blue-text); }
+.btn-secondary:hover { background: var(--blue-soft); }
+
+.icon-button { display: inline-grid; place-items: center; width: 44px; height: 44px;
+  border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
+.icon-button:hover { background: var(--blue-soft); }
+.theme-toggle .icon-sun { display: none; }
+[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+/* ---------- 4. header ---------- */
+.site-header { position: sticky; top: 0; z-index: 40; background: var(--header-bg);
+  backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
+.header-inner { display: flex; align-items: center; gap: 12px; height: var(--header-h); }
+.brand { display: inline-flex; align-items: center; gap: 8px; flex: none; text-decoration: none; color: var(--ink); }
+/* official logo = app icon + handwritten wordmark (two copies of the wordmark: dark text for light mode, light text for dark mode) */
+.logo-icon { width: 34px; height: 34px; border-radius: 9px; }
+.logo-word { width: auto; height: 26px; }
+.logo-dark { display: none; }
+[data-theme="dark"] .logo-light { display: none; }
+[data-theme="dark"] .logo-dark { display: block; }
+.header-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+
+.plan-tag { padding: 3px 10px; border-radius: 999px; background: var(--blue-soft);
+  color: var(--blue-text); font-size: 12px; font-weight: 700; white-space: nowrap; }
+
+/* ---------- 5. page ---------- */
+.page { padding-top: 32px; padding-bottom: 56px; }
+.mini-title { display: block; margin-bottom: 6px; font-family: var(--font-body); font-size: 13px;
+  font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
+h1 { font-size: clamp(34px, 7vw, 52px); font-weight: 700; }
+h2 { font-size: 18px; margin-bottom: 16px; }
+.lead { max-width: 34em; font-size: 17px; color: var(--ink-muted); margin-bottom: 28px; }
+
+.card { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); box-shadow: var(--shadow-sm); }
+
+.kpis { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 16px; }
+.kpis .card { display: flex; flex-direction: column; gap: 2px; }
+.kpis .mini-title { margin-bottom: 4px; }
+.big { font-family: var(--font-head); font-size: 30px; line-height: 1.2; }
+.note { font-size: 14px; color: var(--teal-text); font-weight: 600; }
+
+.grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 16px; }
+.empty { color: var(--ink-muted); margin: 0; }
+
+/* ---------- 6. bars + chart ---------- */
+.bar-row + .bar-row { margin-top: 16px; }
+.bar-head { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+.bar-head span:last-child { color: var(--ink-muted); font-weight: 400; font-size: 14px; white-space: nowrap; }
+.track { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+.fill { height: 100%; background: var(--blue); border-radius: 999px; }
+.fill.alt { background: var(--teal); }
+
+.columns { display: flex; align-items: flex-end; gap: 12px; height: 200px; }
+.col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; }
+.col-bar { width: 100%; max-width: 48px; background: var(--blue); border-radius: 8px 8px 0 0; }
+.col-val { font-size: 12px; color: var(--ink-muted); min-height: 1em; }
+.col-label { font-size: 13px; color: var(--ink-muted); }
+
+/* ---------- 7. table + status pills ---------- */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { text-align: left; padding: 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+th { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
+.num { text-align: right; }
+.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.pill.paid    { background: var(--teal-soft);  color: var(--teal-text); }
+.pill.pending { background: var(--amber-soft); color: var(--amber-ink); }
+.pill.failed  { background: var(--red-soft);   color: var(--red-text); }
+
+/* ---------- 8. footer ---------- */
+.site-footer { background: var(--footer-bg); color: var(--footer-muted); padding: 24px 0; font-size: 13px; text-align: center; }
+
+/* ---------- 9. tablet (600px and up) ---------- */
+@media (min-width: 600px) {
+  .container { padding: 0 24px; }
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ---------- 10. desktop (1024px and up) ---------- */
+@media (min-width: 1024px) {
+  .logo-word { height: 30px; }
+  .page { padding-top: 56px; padding-bottom: 80px; }
+  .kpis { grid-template-columns: repeat(4, 1fr); }
+  .grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 479px) {
+  .header-inner { gap: 8px; }
+  .header-actions { gap: 2px; }
+  .btn { padding: 8px 14px; font-size: 14px; }
+  .logo-word { height: 22px; }
+}
+@media (max-width: 359px) { .logo-word { display: none !important; } }
+
+/* ---------- 11. people who turned off animations ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
