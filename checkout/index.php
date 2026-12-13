@@ -58,10 +58,28 @@ if (empty($items)) {
     exit;
 }
 
-// Temporary shipping rate: RM6
-$freeShipping = $singlePackCount >= 2;
-$shippingFee = $freeShipping ? 0.00 : 6.00;
+// Calculate shipping fee
+// Single Pack: RM6 temporary fee for one pack
+// Single Pack: Free shipping for 2 or more packs
+// Monthly Plan: Shipping included
+// Bulk Plan: One consolidated delivery
+
+$shippingFee = 0.00;
+
+if ($singlePackCount === 1) {
+    $shippingFee = 6.00;
+}
+
 $totalAmount = $subtotal + $shippingFee;
+
+// Shipping message
+if ($singlePackCount === 1) {
+    $shippingMessage = 'RM6 shipping is a temporary prototype rate.';
+} elseif ($singlePackCount >= 2) {
+    $shippingMessage = 'You qualify for free shipping!';
+} else {
+    $shippingMessage = 'Shipping is included in your plan.';
+}
 ?>
 
 <!DOCTYPE html>
@@ -69,6 +87,7 @@ $totalAmount = $subtotal + $shippingFee;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Checkout | MindSync</title>
 
     <style>
@@ -243,8 +262,11 @@ $totalAmount = $subtotal + $shippingFee;
 
     <form method="POST" action="process.php">
 
-        <input type="hidden" name="csrf_token"
-               value="<?= e(csrf_token()) ?>">
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="<?= e(csrf_token()) ?>"
+        >
 
         <div class="checkout">
 
@@ -271,20 +293,30 @@ $totalAmount = $subtotal + $shippingFee;
                     <h2>Payment Method</h2>
 
                     <label class="payment">
-                        <input type="radio" name="payment_method"
-                               value="FPX" required>
+                        <input
+                            type="radio"
+                            name="payment_method"
+                            value="FPX"
+                            required
+                        >
                         FPX Online Banking
                     </label>
 
                     <label class="payment">
-                        <input type="radio" name="payment_method"
-                               value="E-Wallet">
+                        <input
+                            type="radio"
+                            name="payment_method"
+                            value="E-Wallet"
+                        >
                         E-Wallet
                     </label>
 
                     <label class="payment">
-                        <input type="radio" name="payment_method"
-                               value="Card">
+                        <input
+                            type="radio"
+                            name="payment_method"
+                            value="Card"
+                        >
                         Debit / Credit Card
                     </label>
 
@@ -298,13 +330,17 @@ $totalAmount = $subtotal + $shippingFee;
 
             <!-- Order summary -->
             <div>
+
                 <section class="card">
                     <h2>Order Summary</h2>
 
                     <?php foreach ($items as $item): ?>
                         <div class="item">
                             <div>
-                                <strong><?= e($item['name']) ?></strong>
+                                <strong>
+                                    <?= e($item['name']) ?>
+                                </strong>
+
                                 <p class="muted">
                                     <?= e($item['category']) ?>
                                     × <?= (int) $item['quantity'] ?>
@@ -319,37 +355,42 @@ $totalAmount = $subtotal + $shippingFee;
 
                     <div class="summary-row">
                         <span>Subtotal</span>
-                        <strong>RM <?= number_format($subtotal, 2) ?></strong>
+                        <strong>
+                            RM <?= number_format($subtotal, 2) ?>
+                        </strong>
                     </div>
 
                     <div class="summary-row">
                         <span>Shipping</span>
                         <strong>
-                            <?= $freeShipping
-                                ? 'Free'
+                            <?= $shippingFee == 0
+                                ? 'Included / Free'
                                 : 'RM ' . number_format($shippingFee, 2) ?>
                         </strong>
                     </div>
 
                     <div class="summary-row total">
                         <span>Total</span>
-                        <span>RM <?= number_format($totalAmount, 2) ?></span>
+                        <span>
+                            RM <?= number_format($totalAmount, 2) ?>
+                        </span>
                     </div>
 
                     <div class="notice">
-                        <?= $freeShipping
-                            ? 'You qualify for free shipping!'
-                            : 'RM6 shipping is a temporary prototype rate.' ?>
+                        <?= e($shippingMessage) ?>
                     </div>
 
                     <button type="submit">
                         Complete Payment
                     </button>
+
                 </section>
+
             </div>
 
         </div>
     </form>
+
 </main>
 
 <footer>

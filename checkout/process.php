@@ -2,8 +2,8 @@
 <?php
 session_start();
 
-require_once '../config/db.php';
-require_once '../config/auth_guard.php';
+require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../config/auth_guard.php';
 require_once __DIR__ . '/../config/mailer.php';
 
 require_login('../auth/login.php');
@@ -48,7 +48,6 @@ $customer = $userStmt->fetch(PDO::FETCH_ASSOC);
 if (!$customer) {
     die('Customer information could not be found.');
 }
-
 
 // Get checkout details
 $paymentMethod = $_POST['payment_method'] ?? '';
@@ -98,6 +97,7 @@ try {
 
         $subtotal += $itemSubtotal;
 
+        // Count single packs only
         if ($product['category'] === 'Single Pack') {
             $singlePackCount += $quantity;
         }
@@ -110,13 +110,23 @@ try {
         ];
     }
 
-    // Temporary shipping assumption: RM6
-    // Free shipping for 2 or more single packs
-    $shippingFee = ($singlePackCount >= 2) ? 0.00 : 6.00;
+    // Calculate shipping fee
+    // Single Pack: RM6 temporary fee for fewer than 2 packs
+    // Single Pack: Free shipping for 2 or more packs
+    // Monthly Plan: Shipping included
+    // Bulk Plan: One consolidated delivery
 
+    $shippingFee = 0.00;
+
+    if ($singlePackCount === 1) {
+        $shippingFee = 6.00;
+    }
+
+    // Calculate final amount
     $totalAmount = $subtotal + $shippingFee;
 
-    // Dummy payment simulation: assume payment succeeds
+    // Dummy payment simulation
+    // No actual money will be deducted
     $paymentStatus = 'Paid';
 
     // Insert order
@@ -155,35 +165,37 @@ try {
         ]);
     }
 
-$pdo->commit();
+    // Save order to database
+    $pdo->commit();
 
-// Clear cart after successful order
-unset($_SESSION['cart']);
+    // Clear cart after successful order
+    unset($_SESSION['cart']);
 
-// Save order ID for receipt page
-$_SESSION['last_order_id'] = $orderId;
+    // Save order ID for receipt page
+    $_SESSION['last_order_id'] = $orderId;
 
-// Send order confirmation email
-$emailSent = sendMindSyncEmail(
-    $customer['email'],
-    $customer['full_name'],
-    'MindSync - Order Confirmation #' . $orderId,
-    "
-    <h2>Thank you for your order, " . e($customer['full_name']) . "!</h2>
-    <p>Your payment has been recorded successfully.</p>
-    <p><strong>Order ID:</strong> #" . (int) $orderId . "</p>
-    <p><strong>Total Paid:</strong> RM " . number_format($totalAmount, 2) . "</p>
-    <p><strong>Payment Method:</strong> " . e($paymentMethod) . "</p>
-    <p>Thank you for choosing MindSync!</p>
-    "
-);
+    // Send order confirmation email
+    $emailSent = sendMindSyncEmail(
+        $customer['email'],
+        $customer['full_name'],
+        'MindSync - Order Confirmation #' . $orderId,
+        "
+        <h2>Thank you for your order, " . e($customer['full_name']) . "!</h2>
+        <p>Your payment has been recorded successfully.</p>
+        <p><strong>Order ID:</strong> #" . (int) $orderId . "</p>
+        <p><strong>Total Paid:</strong> RM " . number_format($totalAmount, 2) . "</p>
+        <p><strong>Payment Method:</strong> " . e($paymentMethod) . "</p>
+        <p>Thank you for choosing MindSync!</p>
+        "
+    );
 
-if (!$emailSent) {
-    error_log('Order confirmation email failed for order #' . $orderId);
-}
+    if (!$emailSent) {
+        error_log('Order confirmation email failed for order #' . $orderId);
+    }
 
-header('Location: receipt.php');
-exit;
+    // Redirect to receipt
+    header('Location: receipt.php');
+    exit;
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) {
@@ -194,4 +206,3 @@ exit;
 
     die('Unable to process your order. Please check your cart and try again.');
 }
-
