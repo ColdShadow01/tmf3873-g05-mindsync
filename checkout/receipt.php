@@ -5,7 +5,6 @@ require_once __DIR__ . '/../config/auth_guard.php';
 
 require_login('../auth/login.php');
 
-// Only allow access to the most recently completed order.
 $orderId = $_SESSION['last_order_id'] ?? null;
 $userId = $_SESSION['user_id'] ?? null;
 
@@ -14,7 +13,7 @@ if (!$orderId || !$userId) {
     exit;
 }
 
-// Retrieve order belonging to the logged-in user.
+// Retrieve order details
 $orderStmt = $pdo->prepare(
     'SELECT order_id, total_amount, shipping_fee,
             payment_method, payment_status,
@@ -31,7 +30,7 @@ if (!$order) {
     exit;
 }
 
-// Retrieve purchased items.
+// Retrieve purchased items
 $itemStmt = $pdo->prepare(
     'SELECT p.name, oi.quantity, oi.unit_price, oi.subtotal
      FROM order_items oi
@@ -42,7 +41,6 @@ $itemStmt = $pdo->prepare(
 $itemStmt->execute([$orderId]);
 $items = $itemStmt->fetchAll(PDO::FETCH_ASSOC);
 
-// Calculate subtotal from order total and shipping.
 $subtotal = (float) $order['total_amount']
           - (float) $order['shipping_fee'];
 ?>
@@ -53,7 +51,7 @@ $subtotal = (float) $order['total_amount']
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Order Receipt - MindSync</title>
+    <title>Receipt | MindSync</title>
 
     <style>
         * {
@@ -62,65 +60,90 @@ $subtotal = (float) $order['total_amount']
 
         body {
             margin: 0;
-            padding: 30px 15px;
             font-family: Arial, sans-serif;
-            background: #f4f7fb;
+            background: #f5f7fc;
             color: #263247;
+        }
+
+        header {
+            background: white;
+            padding: 20px 8%;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        header a {
+            color: #2563eb;
+            font-size: 24px;
+            font-weight: bold;
+            text-decoration: none;
         }
 
         .receipt {
             max-width: 700px;
-            margin: auto;
+            margin: 45px auto;
+            padding: 30px;
             background: white;
-            padding: 35px;
             border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
         }
 
         .success {
             text-align: center;
-            margin-bottom: 30px;
+            padding: 15px 0 25px;
+            border-bottom: 1px solid #e5e7eb;
         }
 
         .success h1 {
             color: #21865b;
+            font-size: 26px;
         }
 
         .success p {
             color: #718096;
+            font-size: 14px;
         }
 
         h2 {
             color: #173b68;
-            font-size: 19px;
-            margin-top: 25px;
+            font-size: 18px;
+            margin-top: 28px;
         }
 
         .detail {
             display: flex;
             justify-content: space-between;
             gap: 15px;
-            padding: 10px 0;
-            border-bottom: 1px solid #edf0f4;
+            padding: 12px 0;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 14px;
         }
 
         .item {
             padding: 12px 0;
-            border-bottom: 1px solid #edf0f4;
+            border-bottom: 1px solid #edf0f5;
         }
 
         .muted {
             color: #718096;
-            font-size: 14px;
+            font-size: 13px;
         }
 
         .total {
-            font-size: 20px;
+            color: #2563eb;
+            font-size: 19px;
             font-weight: bold;
-            color: #173b68;
-            border-top: 2px solid #173b68;
+            border-top: 2px solid #e5e7eb;
+            border-bottom: none;
+            margin-top: 12px;
             padding-top: 18px;
-            margin-top: 15px;
+        }
+
+        .address {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.6;
         }
 
         .actions {
@@ -129,38 +152,53 @@ $subtotal = (float) $order['total_amount']
             margin-top: 30px;
         }
 
-        .actions button,
-        .actions a {
+        button, .home-button {
             flex: 1;
             padding: 13px;
-            text-align: center;
             border: none;
-            border-radius: 7px;
-            background: #1769aa;
+            border-radius: 8px;
+            background: #2563eb;
             color: white;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
             text-decoration: none;
-            font-size: 15px;
             cursor: pointer;
         }
 
-        .actions a {
+        .home-button {
             background: #e8edf3;
             color: #263247;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        @media (max-width: 600px) {
+            .receipt {
+                margin: 20px 15px;
+                padding: 22px;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
         }
 
         @media print {
             body {
                 background: white;
-                padding: 0;
+            }
+
+            header, .actions {
+                display: none;
             }
 
             .receipt {
-                box-shadow: none;
+                margin: 0;
                 max-width: 100%;
-            }
-
-            .actions {
-                display: none;
+                box-shadow: none;
             }
         }
     </style>
@@ -168,11 +206,16 @@ $subtotal = (float) $order['total_amount']
 
 <body>
 
-<div class="receipt">
+<header>
+    <a href="../index.php">MindSync.</a>
+</header>
+
+<main class="receipt">
 
     <div class="success">
         <h1>✓ Payment Successful!</h1>
-        <p>Thank you for your purchase from MindSync.</p>
+        <p>Thank you for choosing MindSync.</p>
+        <p>Your order has been recorded successfully.</p>
     </div>
 
     <h2>Order Information</h2>
@@ -216,9 +259,11 @@ $subtotal = (float) $order['total_amount']
         </div>
     <?php endforeach; ?>
 
-    <h2>Delivery Information</h2>
+    <h2>Delivery Address</h2>
 
-    <p><?= nl2br(e($order['shipping_address'])) ?></p>
+    <div class="address">
+        <?= nl2br(e($order['shipping_address'])) ?>
+    </div>
 
     <h2>Payment Summary</h2>
 
@@ -229,20 +274,29 @@ $subtotal = (float) $order['total_amount']
 
     <div class="detail">
         <span>Shipping Fee</span>
-        <strong>RM <?= number_format((float) $order['shipping_fee'], 2) ?></strong>
+        <strong>
+            RM <?= number_format((float) $order['shipping_fee'], 2) ?>
+        </strong>
     </div>
 
     <div class="detail total">
         <span>Total Paid</span>
-        <span>RM <?= number_format((float) $order['total_amount'], 2) ?></span>
+        <span>
+            RM <?= number_format((float) $order['total_amount'], 2) ?>
+        </span>
     </div>
 
     <div class="actions">
-        <button onclick="window.print()">Print / Save PDF</button>
-        <a href="../index.php">Back to Home</a>
+        <button onclick="window.print()">
+            Print / Save PDF
+        </button>
+
+        <a href="../index.php" class="home-button">
+            Back to Home
+        </a>
     </div>
 
-</div>
+</main>
 
 </body>
 </html>

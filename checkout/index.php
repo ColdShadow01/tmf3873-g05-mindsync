@@ -3,10 +3,8 @@
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../config/auth_guard.php';
 
-// Only logged-in members can checkout.
 require_login('../auth/login.php');
 
-// Make sure the cart exists.
 $cart = $_SESSION['cart'] ?? [];
 
 if (empty($cart) || !is_array($cart)) {
@@ -14,7 +12,7 @@ if (empty($cart) || !is_array($cart)) {
     exit;
 }
 
-// Get products from database using trusted product IDs.
+// Get cart products
 $items = [];
 $subtotal = 0;
 $singlePackCount = 0;
@@ -34,7 +32,7 @@ foreach ($cart as $productId => $quantity) {
     }
 
     $stmt->execute([$productId]);
-    $product = $stmt->fetch();
+    $product = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$product) {
         continue;
@@ -50,7 +48,6 @@ foreach ($cart as $productId => $quantity) {
     $items[] = [
         'name' => $product['name'],
         'category' => $product['category'],
-        'price' => (float) $product['price'],
         'quantity' => $quantity,
         'line_total' => $lineTotal
     ];
@@ -61,10 +58,9 @@ if (empty($items)) {
     exit;
 }
 
-// Business rule: free shipping for 2 or more single packs.
-// Exact one-pack shipping fee is pending confirmation from the group.
+// Temporary shipping rate: RM6
 $freeShipping = $singlePackCount >= 2;
-$shippingFee = $freeShipping ? 0.00 : 6.00; // Temporary placeholder; do not treat as the final rate.
+$shippingFee = $freeShipping ? 0.00 : 6.00;
 $totalAmount = $subtotal + $shippingFee;
 ?>
 
@@ -73,7 +69,7 @@ $totalAmount = $subtotal + $shippingFee;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Checkout - MindSync</title>
+    <title>Checkout | MindSync</title>
 
     <style>
         * {
@@ -82,210 +78,283 @@ $totalAmount = $subtotal + $shippingFee;
 
         body {
             margin: 0;
-            padding: 30px 15px;
             font-family: Arial, sans-serif;
-            background: #f4f7fb;
+            background: #f5f7fc;
             color: #263247;
         }
 
+        header {
+            background: white;
+            padding: 20px 8%;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        header a {
+            color: #2563eb;
+            font-size: 24px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
         .container {
-            max-width: 850px;
-            margin: auto;
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
         }
 
-        .header {
-            margin-bottom: 25px;
-        }
-
-        .header h1 {
+        h1, h2 {
             color: #173b68;
-            margin-bottom: 5px;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #718096;
+            margin-bottom: 30px;
+        }
+
+        .checkout {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 20px;
         }
 
         .card {
             background: white;
             padding: 25px;
-            margin-bottom: 20px;
             border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
         }
 
         h2 {
+            font-size: 19px;
             margin-top: 0;
-            color: #173b68;
-            font-size: 20px;
-        }
-
-        .item {
-            display: flex;
-            justify-content: space-between;
-            gap: 15px;
-            padding: 15px 0;
-            border-bottom: 1px solid #e8edf3;
-        }
-
-        .muted {
-            color: #718096;
-            font-size: 14px;
-        }
-
-        .summary-row {
-            display: flex;
-            justify-content: space-between;
-            margin: 15px 0;
-        }
-
-        .total {
-            font-size: 20px;
-            font-weight: bold;
-            color: #173b68;
-            border-top: 1px solid #ddd;
-            padding-top: 15px;
-        }
-
-        .notice {
-            background: #eaf4ff;
-            color: #174b7a;
-            padding: 13px;
-            border-radius: 8px;
-            margin-top: 15px;
-            font-size: 14px;
         }
 
         label {
             display: block;
-            margin: 15px 0 7px;
+            margin: 15px 0 8px;
             font-weight: bold;
+            font-size: 14px;
         }
 
-        textarea, select {
+        textarea {
             width: 100%;
             padding: 12px;
-            border: 1px solid #ccd5e0;
+            border: 1px solid #d1d5db;
             border-radius: 7px;
-            font: inherit;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .payment {
+            margin: 15px 0;
+            font-size: 14px;
+        }
+
+        .payment input {
+            margin-right: 8px;
+        }
+
+        .item, .summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 0;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .muted {
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .total {
+            font-size: 19px;
+            font-weight: bold;
+            color: #2563eb;
+            border-bottom: none;
+            margin-top: 10px;
+        }
+
+        .notice {
+            background: #eff6ff;
+            color: #1d4ed8;
+            padding: 12px;
+            border-radius: 7px;
+            font-size: 13px;
+            margin-top: 15px;
         }
 
         button {
             width: 100%;
-            padding: 15px;
+            padding: 14px;
+            margin-top: 20px;
+            background: #2563eb;
+            color: white;
             border: none;
             border-radius: 8px;
-            background: #1769aa;
-            color: white;
-            font-size: 16px;
             font-weight: bold;
+            font-size: 15px;
             cursor: pointer;
         }
 
         button:hover {
-            background: #105486;
+            background: #1d4ed8;
         }
 
         .back {
             display: inline-block;
-            margin-bottom: 20px;
-            color: #1769aa;
+            color: #2563eb;
             text-decoration: none;
+            margin-bottom: 20px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #718096;
+            font-size: 13px;
+        }
+
+        @media (max-width: 700px) {
+            .checkout {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 
 <body>
-<div class="container">
 
-    <a class="back" href="../index.php">← Back to MindSync</a>
+<header>
+    <a href="../index.php">MindSync.</a>
+</header>
 
-    <div class="header">
-        <h1>Checkout</h1>
-        <p class="muted">Review your order before completing payment.</p>
-    </div>
+<main class="container">
 
-    <section class="card">
-        <h2>Order Summary</h2>
+    <a href="../index.php" class="back">← Back to shopping</a>
 
-        <?php foreach ($items as $item): ?>
-            <div class="item">
-                <div>
-                    <strong><?= e($item['name']) ?></strong>
+    <h1>Checkout</h1>
+    <p class="subtitle">Review your order and complete your payment.</p>
+
+    <form method="POST" action="process.php">
+
+        <input type="hidden" name="csrf_token"
+               value="<?= e(csrf_token()) ?>">
+
+        <div class="checkout">
+
+            <!-- Customer and payment details -->
+            <div>
+
+                <section class="card">
+                    <h2>Delivery Information</h2>
+
+                    <label for="shipping_address">
+                        Delivery Address
+                    </label>
+
+                    <textarea
+                        id="shipping_address"
+                        name="shipping_address"
+                        rows="4"
+                        required
+                        placeholder="Enter your delivery address"
+                    ></textarea>
+                </section>
+
+                <section class="card">
+                    <h2>Payment Method</h2>
+
+                    <label class="payment">
+                        <input type="radio" name="payment_method"
+                               value="FPX" required>
+                        FPX Online Banking
+                    </label>
+
+                    <label class="payment">
+                        <input type="radio" name="payment_method"
+                               value="E-Wallet">
+                        E-Wallet
+                    </label>
+
+                    <label class="payment">
+                        <input type="radio" name="payment_method"
+                               value="Card">
+                        Debit / Credit Card
+                    </label>
+
                     <p class="muted">
-                        <?= e($item['category']) ?> ×
-                        <?= (int) $item['quantity'] ?>
+                        This is a dummy payment simulation.
+                        No actual money will be deducted.
                     </p>
-                </div>
+                </section>
 
-                <strong>
-                    RM <?= number_format($item['line_total'], 2) ?>
-                </strong>
             </div>
-        <?php endforeach; ?>
 
-        <div class="summary-row">
-            <span>Subtotal</span>
-            <strong>RM <?= number_format($subtotal, 2) ?></strong>
-        </div>
+            <!-- Order summary -->
+            <div>
+                <section class="card">
+                    <h2>Order Summary</h2>
 
-        <div class="summary-row">
-            <span>Shipping</span>
-            <strong>
-                <?php if ($freeShipping): ?>
-                    Free
-                <?php else: ?>
-                    To be confirmed
-                <?php endif; ?>
-            </strong>
-        </div>
+                    <?php foreach ($items as $item): ?>
+                        <div class="item">
+                            <div>
+                                <strong><?= e($item['name']) ?></strong>
+                                <p class="muted">
+                                    <?= e($item['category']) ?>
+                                    × <?= (int) $item['quantity'] ?>
+                                </p>
+                            </div>
 
-        <?php if ($freeShipping): ?>
-            <div class="notice">
-                Congratulations! Your order qualifies for free shipping.
+                            <strong>
+                                RM <?= number_format($item['line_total'], 2) ?>
+                            </strong>
+                        </div>
+                    <?php endforeach; ?>
+
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <strong>RM <?= number_format($subtotal, 2) ?></strong>
+                    </div>
+
+                    <div class="summary-row">
+                        <span>Shipping</span>
+                        <strong>
+                            <?= $freeShipping
+                                ? 'Free'
+                                : 'RM ' . number_format($shippingFee, 2) ?>
+                        </strong>
+                    </div>
+
+                    <div class="summary-row total">
+                        <span>Total</span>
+                        <span>RM <?= number_format($totalAmount, 2) ?></span>
+                    </div>
+
+                    <div class="notice">
+                        <?= $freeShipping
+                            ? 'You qualify for free shipping!'
+                            : 'RM6 shipping is a temporary prototype rate.' ?>
+                    </div>
+
+                    <button type="submit">
+                        Complete Payment
+                    </button>
+                </section>
             </div>
-        <?php else: ?>
-            <div class="notice">
-                The applicable shipping fee for this order must be confirmed
-                before payment can be completed.
-            </div>
-        <?php endif; ?>
 
-        <div class="summary-row total">
-            <span>Subtotal before shipping</span>
-            <span>RM <?= number_format($subtotal, 2) ?></span>
         </div>
-    </section>
+    </form>
+</main>
 
-    <section class="card">
-        <h2>Payment Details</h2>
+<footer>
+    © <?= date('Y') ?> MindSync. Short notes. Big marks.
+</footer>
 
-        <form method="post" action="process.php">
-            <input type="hidden" name="csrf_token"
-                   value="<?= e(csrf_token()) ?>">
-
-            <label for="shipping_address">Delivery Address</label>
-            <textarea id="shipping_address"
-                      name="shipping_address"
-                      rows="4"
-                      required
-                      placeholder="Enter your full delivery address"></textarea>
-
-            <label for="payment_method">Payment Method</label>
-            <select id="payment_method" name="payment_method" required>
-                <option value="">Select payment method</option>
-                <option value="FPX">FPX Online Banking</option>
-                <option value="E-Wallet">E-Wallet</option>
-                <option value="Card">Debit / Credit Card</option>
-            </select>
-
-            <button type="submit" disabled>
-                Complete Payment
-            </button>
-
-            <p class="muted">
-                Payment will be enabled after the applicable shipping fee
-                has been confirmed.
-            </p>
-        </form>
-    </section>
-
-</div>
 </body>
 </html>
