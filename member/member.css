@@ -1,0 +1,28 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:#f3f5fb;color:#1f2937}
+.topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#4f46e5;padding:12px 20px}
+.topbar .brand{color:#fff;font-weight:800;font-size:1.3rem;text-decoration:none}
+.topbar nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.topbar nav a,.linklike{color:#e0e7ff;text-decoration:none;font-size:.95rem;background:none;border:0;cursor:pointer;padding:0;font-family:inherit}
+.topbar nav a.active,.topbar nav a:hover,.linklike:hover{color:#fff;text-decoration:underline}
+form.inline{display:inline;margin:0}
+.container{max-width:860px;margin:24px auto;padding:0 16px}
+h1{font-size:1.4rem}
+.card{background:#fff;padding:20px;border-radius:12px;box-shadow:0 4px 18px rgba(31,41,55,.08);margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.stat{font-size:1.6rem;font-weight:700;color:#4f46e5}
+.muted{color:#6b7280;font-size:.9rem}
+label{display:block;font-weight:600;font-size:.9rem;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;font-size:1rem;font-family:inherit}
+input[readonly]{background:#f3f4f6}
+button.primary{margin-top:16px;padding:10px 22px;border:0;border-radius:8px;background:#4f46e5;color:#fff;font-weight:600;font-size:1rem;cursor:pointer}
+button.primary:hover{background:#4338ca}
+.alert{padding:10px 12px;border-radius:8px;margin-bottom:12px;font-size:.9rem}
+.alert.error{background:#fee2e2;color:#991b1b}
+.alert.ok{background:#dcfce7;color:#166534}
+.hint{font-size:.8rem;color:#6b7280;margin-top:4px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #e5e7eb;font-size:.92rem}
+th{background:#eef2ff}
+.badge{padding:2px 8px;border-radius:999px;font-size:.78rem;font-weight:600}
+.badge.Paid{background:#dcfce7;color:#166534}.badge.Pending{background:#fef9c3;color:#854d0e}.badge.Failed{background:#fee2e2;color:#991b1b}
