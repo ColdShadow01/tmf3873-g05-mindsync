@@ -7,3 +7,6 @@ config/mail.php
 .DS_Store
 Thumbs.db
 .vscode/
+
+/config/mail.php
+/vendor/
