@@ -1,0 +1,1029 @@
+/*
+  MindSync - public storefront styles
+  owner: Vickson + Izzat (feature/public-ui)
+
+  colours + sizes come from our SRS (section 4.1.1):
+    sync blue #2D6FE3 for main buttons (no purple anywhere, we decided against it),
+    teal #0F7383 for success, text #1D1C1E, errors #C62828,
+    mobile 320-599px / tablet 600-1023px / desktop 1024px+
+
+  written mobile first: the normal rules are for phones,
+  then @media (min-width: ...) adds the bigger screen layout on top.
+
+  dark mode: every colour is a variable (--something). section 1 has the light values,
+  section 1b swaps them for dark ones when <html data-theme="dark">. nothing else changes.
+*/
+
+/* ---------- 1. design tokens, light mode (change a colour here and it changes everywhere) ---------- */
+:root {
+  --blue: #2D6FE3;           /* button background */
+  --blue-dark: #1F56B8;      /* hover state for blue buttons */
+  --blue-text: #2559C4;      /* blue used for TEXT, a bit darker so it passes 4.5:1 contrast */
+  --blue-soft: #EAF1FD;      /* light blue backgrounds */
+  --amber: #C77700;          /* formula blocks */
+  --amber-ink: #8A4B00;      /* darker amber for text, passes 4.5:1 on the light amber */
+  --amber-soft: #FFF4E0;
+  --teal: #0F7383;
+  --teal-text: #0F7383;
+  --teal-soft: #E3F3F5;
+  --red: #C62828;
+  --red-text: #C62828;
+  --red-soft: #FDECEC;
+
+  --ink: #1D1C1E;            /* main text */
+  --ink-muted: #55545A;      /* secondary text, still 7:1 on white */
+  --line: #E2E5EC;           /* borders */
+  --bg: #F7F8FB;             /* page background, a tiny bit off white */
+  --surface: #FFFFFF;        /* cards, inputs, drawer */
+  --surface-2: #EDEFF4;      /* the grey behind the form switch */
+  --header-bg: rgba(255, 255, 255, .9);
+  --solid-bg: #1D1C1E;       /* dark pills: selected chip, toast, "same notes in the app" */
+  --solid-ink: #FFFFFF;
+  --mark-bg: #FFF1B8;        /* search highlight */
+  --skel-1: #ECEEF3;
+  --skel-2: #F6F7FA;
+  --overlay: rgba(29, 28, 30, .45);
+  --footer-bg: #1D1C1E;
+  --footer-ink: #D9D8DD;
+  --footer-muted: #A9A8AE;
+  --footer-line: #3A393E;
+  --step-number: #E2E5EC;
+
+  /* one colour per subject category, used for the little cover block on each card */
+  --cat-sciences: #0F7383;
+  --cat-mathematics: #2D6FE3;
+  --cat-languages: #2E7D32;
+  --cat-humanities: #A14C0B;
+  --cat-commerce: #B0245C;
+
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-head: "Rubik", var(--font-body);
+
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow-sm: 0 1px 2px rgba(29, 28, 30, .06);
+  --shadow: 0 8px 24px rgba(29, 28, 30, .08);
+  --shadow-lg: 0 18px 48px rgba(29, 28, 30, .16);
+
+  --header-h: 64px;
+  --tabbar-h: 64px;
+
+  color-scheme: light;
+}
+
+/* ---------- 1b. dark mode, same names, darker values ---------- */
+[data-theme="dark"] {
+  --blue-dark: #4A84EC;
+  --blue-text: #8DB2F8;
+  --blue-soft: #1A2741;
+  --amber-ink: #FFC266;
+  --amber-soft: #2E2310;
+  --teal-text: #5CC6D3;
+  --teal-soft: #10292D;
+  --red-text: #FF8A80;
+  --red-soft: #3A1D20;
+
+  --ink: #ECEEF2;
+  --ink-muted: #A6ACB8;
+  --line: #2B303A;
+  --bg: #0F1115;
+  --surface: #181B21;
+  --surface-2: #232730;
+  --header-bg: rgba(15, 17, 21, .86);
+  --solid-bg: #ECEEF2;
+  --solid-ink: #0F1115;
+  --mark-bg: #5C4B00;
+  --skel-1: #1C2027;
+  --skel-2: #262B34;
+  --overlay: rgba(0, 0, 0, .6);
+  --footer-bg: #0A0B0E;
+  --footer-line: #23262D;
+  --step-number: #2B303A;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow: 0 8px 24px rgba(0, 0, 0, .45);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, .6);
+
+  color-scheme: dark; /* makes the scrollbar and form controls dark too */
+}
+
+/* ---------- 2. basic reset ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* so #packs links dont hide the heading under the sticky header */
+  scroll-padding-top: calc(var(--header-h) + 12px);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--bg);
+  /* room for the bottom tab bar on phones */
+  padding-bottom: var(--tabbar-h);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color .25s, color .25s;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-head);
+  line-height: 1.15;
+  margin: 0 0 .5em;
+  letter-spacing: -.01em;
+}
+
+p { margin: 0 0 1em; }
+
+a { color: var(--blue-text); }
+
+img, svg { display: block; }
+
+button { font: inherit; }
+
+/* visible focus ring for keyboard users, dont ever remove this */
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+[hidden] { display: none !important; }
+
+/* hide text visually but keep it for screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 14px;
+  background: var(--solid-bg);
+  color: var(--solid-ink);
+  border-radius: var(--radius-sm);
+}
+.skip-link:focus { top: 12px; }
+
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.icon { width: 20px; height: 20px; flex: none; }
+.icon-lg { width: 32px; height: 32px; }
+.text-blue { color: var(--blue-text); }
+
+/* ---------- 3. buttons (all at least 44px tall so theyre easy to tap) ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .2s, border-color .2s, color .2s, transform .15s;
+}
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .6; cursor: progress; }
+
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-primary:hover { background: var(--blue-dark); }
+
+.btn-secondary { background: var(--surface); border-color: var(--blue-text); color: var(--blue-text); }
+.btn-secondary:hover { background: var(--blue-soft); }
+
+.btn-ghost { background: transparent; color: var(--ink); }
+.btn-ghost:hover { background: var(--blue-soft); }
+
+.btn-lg { min-height: 52px; padding: 12px 24px; font-size: 16px; }
+.btn-block { width: 100%; }
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.icon-button:hover { background: var(--blue-soft); }
+
+/* ---------- 4. header ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--header-bg);
+  backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--header-h);
+}
+
+/* official logo = app icon + handwritten wordmark (both images, from the business plan) */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  text-decoration: none;
+}
+.logo-icon { width: 34px; height: 34px; border-radius: 9px; }
+.logo-word { width: auto; height: 26px; }
+/* the wordmark has a black "Mind", so dark mode + the dark footer use the light copy */
+.logo-dark { display: none; }
+[data-theme="dark"] .logo-light,
+.brand-footer .logo-light { display: none; }
+[data-theme="dark"] .logo-dark,
+.brand-footer .logo-dark { display: block; }
+
+.header-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.hide-mobile { display: none; }
+
+/* phones + tablets: the nav is a dropdown under the header, opened by the menu button (theme.js) */
+.main-nav {
+  position: absolute;
+  top: var(--header-h);
+  left: 0;
+  right: 0;
+  display: none;
+  flex-direction: column;
+  padding: 8px 16px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.main-nav.is-open { display: flex; }
+.main-nav a {
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.main-nav a:last-child { border-bottom: 0; }
+.main-nav a:hover { color: var(--blue-text); }
+
+/* BM | EN switch, the language you're reading now is the dark bold one */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 999px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.lang-switch .is-current { color: var(--ink); font-weight: 800; }
+.lang-switch .lang-sep { color: var(--line); }
+.lang-switch:hover { background: var(--blue-soft); }
+
+/* only show the moon in light mode and the sun in dark mode */
+.theme-toggle .icon-sun { display: none; }
+[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+.cart-button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.cart-button:hover { border-color: var(--blue); color: var(--blue-text); }
+
+.cart-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* ---------- 5. hero ---------- */
+.hero {
+  padding: 40px 0 56px;
+  /* soft glows in the corners so the top doesnt look flat */
+  background:
+    radial-gradient(600px 300px at 90% 0%, var(--blue-soft), transparent 70%),
+    radial-gradient(400px 260px at 0% 100%, var(--teal-soft), transparent 70%);
+}
+
+.hero-inner {
+  display: grid;
+  gap: 48px;
+}
+
+/* "Launch promo · First 100 subscribers..." chip above the headline */
+.promo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.promo-chip .icon { width: 16px; height: 16px; }
+
+.hero h1 {
+  font-size: clamp(40px, 9vw, 64px);
+  font-weight: 700;
+}
+
+.lead {
+  max-width: 34em;
+  font-size: 18px;
+  color: var(--ink-muted);
+}
+
+.hero-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 24px 0 16px;
+}
+
+.hero-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.hero-points li { display: flex; align-items: center; gap: 6px; }
+.hero-points .icon { width: 18px; height: 18px; color: var(--teal-text); }
+
+/* the hero picture: blue-to-teal panel with the printed pack + a phone on it */
+.hero-visual {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 28px 24px 40px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #2D6FE3 0%, #2559C4 45%, #0F7383 100%);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+/* the printed pocket pack, tilted a bit like it's lying on a desk */
+.pack-preview {
+  position: relative;
+  width: 72%;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, .25);
+  transform: rotate(-4deg);
+}
+
+.pack-preview-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pack-preview-head strong { font-size: 14px; }
+.pack-preview-head small { display: block; font-size: 12px; color: var(--ink-muted); }
+.pack-preview-logo { width: 34px; height: 34px; border-radius: 9px; }
+.pack-preview-chapter { margin: 12px 0 0; font-size: 13px; font-weight: 700; color: var(--blue-text); }
+
+/* the phone: a dark frame with the same note inside */
+.phone-mock {
+  position: absolute;
+  right: 18px;
+  bottom: -14px;
+  width: 40%;
+  min-height: 82%;
+  padding: 26px 10px 14px;
+  border: 7px solid #1D1C1E;
+  border-radius: 28px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, .3);
+}
+.phone-notch {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 40%;
+  height: 10px;
+  border-radius: 999px;
+  background: #1D1C1E;
+  transform: translateX(-50%);
+}
+.phone-title { margin: 0 0 4px; font-size: 12px; font-weight: 700; color: var(--blue-text); }
+.phone-mock .note-block { font-size: 11px; padding: 6px 8px; }
+.phone-mock .formula { font-size: 14px; }
+.phone-line { display: block; height: 6px; margin-top: 10px; border-radius: 4px; background: var(--surface-2); }
+.phone-line.short { width: 60%; margin-top: 6px; }
+
+/* the four block types, same as the printed pack and the reader in the SRS */
+.note-block {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-left: 4px solid;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.note-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-bottom: 2px;
+}
+.note-key     { background: var(--blue-soft);   border-color: var(--blue); }
+.note-key .note-label { color: var(--blue-text); }
+.note-formula { background: var(--amber-soft);  border-color: var(--amber); }
+.note-formula .note-label { color: var(--amber-ink); }
+.note-mistake { background: var(--red-soft);    border-color: var(--red); }
+.note-mistake .note-label { color: var(--red-text); }
+.note-check   { background: var(--teal-soft);   border-color: var(--teal); }
+.note-check .note-label { color: var(--teal-text); }
+.formula { font-family: var(--font-head); font-size: 18px; font-weight: 600; }
+
+/* ---------- 6. sections ---------- */
+.section { padding: 56px 0; }
+.section-tight { padding: 32px 0 40px; }
+/* small grey "HOW IT WORKS" label, like the SRS mockup */
+.mini-title {
+  margin-bottom: 14px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.section-tint { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+.section-head { max-width: 40em; margin-bottom: 24px; }
+.section-head h2 { font-size: clamp(28px, 5vw, 36px); }
+.section-head p { color: var(--ink-muted); }
+
+/* ---------- 7. search + filters ---------- */
+.filters {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.search-field { position: relative; }
+.search-field .icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+.search-field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px 10px 44px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font: inherit;
+  color: var(--ink);
+  transition: border-color .2s, box-shadow .2s;
+}
+.search-field input::placeholder { color: var(--ink-muted); }
+.search-field input:focus { border-color: var(--blue); box-shadow: 0 0 0 4px var(--blue-soft); outline: none; }
+
+/* chips scroll sideways inside their own row on small phones, the page itself never scrolls sideways */
+.chip-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 4px;
+  scrollbar-width: none;
+}
+.chip-row::-webkit-scrollbar { display: none; }
+
+.chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color .2s, color .2s, border-color .2s;
+}
+.chip:hover { border-color: var(--blue); }
+.chip[aria-pressed="true"] { background: var(--solid-bg); border-color: var(--solid-bg); color: var(--solid-ink); }
+
+/* little coloured dot = same colour as the pack covers of that category */
+.chip-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+.segmented {
+  display: inline-flex;
+  justify-self: start;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.segmented button {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.segmented button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+
+.result-count { font-size: 14px; color: var(--ink-muted); margin: 8px 0 16px; }
+
+/* ---------- 8. pack cards ---------- */
+.pack-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.pack-card {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow .2s, border-color .2s, transform .2s;
+}
+.pack-card:hover { box-shadow: var(--shadow); border-color: var(--blue); transform: translateY(-2px); }
+
+.pack-top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+/* the coloured "cover" square, colour depends on the category.
+   the light corner on top makes it look a bit like a folded pocket pack */
+.pack-cover {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  color: #fff;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 15px;
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, .22) 0 30%, transparent 30%);
+}
+.cat-sciences    { background-color: var(--cat-sciences); }
+.cat-mathematics { background-color: var(--cat-mathematics); }
+.cat-languages   { background-color: var(--cat-languages); }
+.cat-humanities  { background-color: var(--cat-humanities); }
+.cat-commerce    { background-color: var(--cat-commerce); }
+
+.pack-card h3 { font-size: 18px; margin: 0; }
+.pack-meta { margin: 0; font-size: 13px; color: var(--ink-muted); }
+
+.pack-topics {
+  font-size: 14px;
+  color: var(--ink-muted);
+  margin-bottom: 16px;
+  /* only show 2 lines of topics so the cards stay the same height */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pack-bottom {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pack-price { font-family: var(--font-head); font-size: 20px; font-weight: 700; }
+/* "Tambah ke troli" is longer than "Add to cart", keep it on one line */
+.pack-bottom .btn { padding: 10px 14px; font-size: 14px; white-space: nowrap; }
+
+/* highlighted search words */
+mark { background: var(--mark-bg); color: inherit; border-radius: 3px; padding: 0 2px; }
+
+/* grey boxes shown while the search is loading */
+.skeleton {
+  height: 190px;
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, var(--skel-1) 0%, var(--skel-2) 50%, var(--skel-1) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite linear;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 40px 16px;
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+/* round soft circle behind the big empty icons */
+.empty-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--blue-soft);
+  color: var(--blue-text);
+}
+
+/* ---------- 9. plans ---------- */
+.plan-grid { display: grid; gap: 20px; }
+
+.plan-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.plan-card h3 { font-size: 22px; margin: 0; }
+.plan-card .btn { margin-top: auto; }
+.plan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+
+.plan-featured { border: 2px solid var(--blue); background: var(--surface); box-shadow: var(--shadow); }
+/* blue "Most popular" pill in the corner of the monthly card */
+.plan-tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue-text);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.plan-price { margin-bottom: 4px; color: var(--ink-muted); }
+.plan-price strong { font-family: var(--font-head); font-size: 34px; color: var(--ink); }
+.plan-note { font-size: 14px; color: var(--teal-text); font-weight: 600; }
+
+.tick-list { list-style: none; margin: 8px 0 24px; padding: 0; display: grid; gap: 10px; }
+.tick-list li { display: flex; gap: 10px; font-size: 15px; }
+.tick-list .icon { color: var(--teal-text); margin-top: 2px; }
+
+/* ---------- 10. how it works ---------- */
+.steps {
+  display: grid;
+  gap: 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+}
+/* 3 small cards in a row: icon on the left, "1. Subscribe & pay" + one line under it */
+.steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  counter-increment: step;
+}
+.steps h3 { margin: 0 0 2px; font-size: 16px; }
+.steps h3::before { content: counter(step) ". "; }
+.steps p { color: var(--ink-muted); margin: 0; font-size: 14px; }
+.step-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--blue-soft);
+  color: var(--blue-text);
+}
+
+/* ---------- 11. footer ---------- */
+.site-footer { background: var(--footer-bg); color: var(--footer-ink); padding: 40px 0 24px; }
+.site-footer strong { color: #fff; }
+.footer-inner { display: grid; gap: 24px; }
+.footer-brand p { margin-top: 12px; font-size: 14px; }
+.footer-links { display: grid; gap: 4px; }
+.footer-links a { color: var(--footer-ink); text-decoration: none; padding: 8px 0; }
+.footer-links a:hover { color: #fff; text-decoration: underline; }
+.footer-bottom { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--footer-line); font-size: 13px; color: var(--footer-muted); }
+
+/* ---------- 12. sticky subscribe bar (phones + tablets), from the SRS mobile mockup ---------- */
+.sticky-cta {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: var(--tabbar-h);
+  padding: 0 16px env(safe-area-inset-bottom);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -6px 18px rgba(29, 28, 30, .06);
+}
+.sticky-cta strong { display: block; font-family: var(--font-head); font-size: 17px; }
+.sticky-cta small { color: var(--ink-muted); font-size: 13px; }
+.sticky-cta .btn { padding: 10px 22px; }
+
+/* ---------- 13. cart drawer ---------- */
+.drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--overlay);
+}
+
+.cart-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 420px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-lg);
+}
+
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 12px 12px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.drawer-head h2 { margin: 0; font-size: 20px; }
+
+.drawer-body { flex: 1; overflow-y: auto; padding: 8px 20px; }
+
+.cart-list { list-style: none; margin: 0; padding: 0; }
+.cart-item {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.cart-item .pack-cover { width: 44px; height: 44px; font-size: 13px; border-radius: 10px; }
+.cart-item .cat-plan { background-color: var(--blue-dark); }
+.cart-item-title { font-weight: 600; font-size: 15px; }
+.cart-item-price { font-size: 13px; color: var(--ink-muted); }
+
+.qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  margin-top: 6px;
+}
+.qty button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.qty button:hover { background: var(--blue-soft); }
+.qty span { min-width: 24px; text-align: center; font-weight: 600; }
+.qty .icon { width: 16px; height: 16px; }
+
+.cart-line-total { font-weight: 700; text-align: right; }
+.remove-link {
+  display: block;
+  margin: 6px 0 0 auto;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--red-text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cart-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 48px 0;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.drawer-foot { padding: 16px 20px 20px; border-top: 1px solid var(--line); background: var(--surface); }
+.shipping-note { font-size: 14px; color: var(--ink-muted); margin-bottom: 10px; }
+.shipping-note.is-free { color: var(--teal-text); font-weight: 600; }
+.cart-total { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+.cart-total strong { font-family: var(--font-head); font-size: 22px; }
+.fine-print { margin: 10px 0 0; font-size: 13px; color: var(--ink-muted); text-align: center; }
+
+/* the little dot that flies from the add button into the cart */
+.fly-dot {
+  position: fixed;
+  z-index: 80;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 4px var(--blue-soft);
+  pointer-events: none;
+}
+
+/* ---------- 14. toast ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--tabbar-h) + 16px);
+  z-index: 90;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: var(--solid-bg);
+  color: var(--solid-ink);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+}
+.toast .icon { color: var(--teal-text); width: 18px; height: 18px; }
+[data-theme="dark"] .toast .icon { color: var(--teal); }
+.toast.is-error { background: var(--red); color: #fff; }
+
+/* ---------- 15. very small phones (under 360px): only the app icon, no wordmark, to make room ---------- */
+@media (max-width: 359px) {
+  .logo-word { display: none !important; }
+}
+
+/* ---------- 16. tablet (600px and up) ---------- */
+@media (min-width: 600px) {
+  .container { padding: 0 24px; }
+  .hero-actions { flex-direction: row; flex-wrap: wrap; }
+  .pack-grid { grid-template-columns: repeat(2, 1fr); }
+  .plan-grid { grid-template-columns: repeat(2, 1fr); }
+  /* 3 cards in 2 columns leaves one alone, so the schools card goes full width on tablets */
+  .plan-card:last-child { grid-column: 1 / -1; }
+  .filters { grid-template-columns: 1fr auto; align-items: center; }
+  .filters .search-field { grid-column: 1 / -1; }
+  .footer-inner { grid-template-columns: 2fr 1fr; }
+}
+
+/* ---------- 17. desktop (1024px and up) ---------- */
+@media (min-width: 1024px) {
+  body { padding-bottom: 0; }
+  .sticky-cta { display: none; }
+  .toast { bottom: 24px; }
+
+  /* desktop: the nav sits inline in the header, no menu button */
+  .main-nav {
+    position: static;
+    display: flex;
+    flex-direction: row;
+    gap: 2px;
+    margin-left: 28px;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  .main-nav a {
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 999px;
+    font-weight: 500;
+  }
+  .main-nav a:hover { background: var(--blue-soft); }
+  .main-nav .menu-only,
+  .menu-button { display: none; }
+  .hide-mobile { display: inline-flex; }
+  .header-actions { gap: 6px; }
+  .logo-word { height: 30px; }
+
+  .hero { padding: 72px 0 96px; }
+  .hero-inner { grid-template-columns: 1.1fr .9fr; align-items: center; gap: 56px; }
+
+  .section { padding: 80px 0; }
+  .section-tight { padding: 40px 0 56px; }
+  .steps { grid-template-columns: repeat(3, 1fr); }
+  .pack-grid { grid-template-columns: repeat(3, 1fr); }
+  .plan-grid { grid-template-columns: repeat(3, 1fr); align-items: stretch; }
+  .plan-card:last-child { grid-column: auto; }
+  /* search on the left, form switch on the right, all the chips get their own full row under them
+     (when they shared one row the last chips got cut off) */
+  .filters { grid-template-columns: minmax(280px, 400px) auto; justify-content: space-between; }
+  .filters .search-field { grid-column: auto; }
+  .filters .chip-row { grid-column: 1 / -1; order: 3; flex-wrap: wrap; overflow: visible; }
+}
+
+@media (min-width: 1200px) {
+  .pack-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* ---------- 18. people who turned off animations in their phone/pc settings ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
