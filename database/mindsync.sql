@@ -154,6 +154,54 @@ LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+--
+-- Seeded Users (1 Admin + 3 Members)
+--
+INSERT INTO `users` (`user_id`, `full_name`, `email`, `password_hash`, `role`, `form_level`, `phone_no`, `shipping_address`) VALUES
+(1, 'Admin MindSync', 'admin@mindsync.my', '$2y$12$uax1ciFFx3/jX5ICkyuGHep8Ni7.NNrlTRL1OkgTWkPWl3xqIpiE.', 'admin', 'Admin', '012-3456789', 'Lot 12, Jalan Song, 93350 Kuching, Sarawak'),
+(2, 'Aina Sofea', 'aina@student.my', '$2y$12$BTR0LxFdVTx7X6uXtYWQGOv8f6uY.Gey3lOQXGfzDVjREfi8VJbay', 'member', 'Form 5', '013-8812345', 'No. 45, Taman Desa Ilmu, 94300 Kota Samarahan, Sarawak'),
+(3, 'Daniel Hakim', 'daniel@student.my', '$2y$12$BTR0LxFdVTx7X6uXtYWQGOv8f6uY.Gey3lOQXGfzDVjREfi8VJbay', 'member', 'Form 4', '014-6629876', '18 Lorong Tabuan Jaya, 93350 Kuching, Sarawak'),
+(4, 'Puan Faridah', 'faridah@parent.my', '$2y$12$BTR0LxFdVTx7X6uXtYWQGOv8f6uY.Gey3lOQXGfzDVjREfi8VJbay', 'member', 'Parent', '019-8175432', 'No. 8, Jalan Batu Kawa, 93250 Kuching, Sarawak');
+
+--
+-- Seeded Orders (12 orders across Oct, Nov, and Dec 2026)
+--
+INSERT INTO `orders` (`order_id`, `user_id`, `total_amount`, `shipping_fee`, `payment_method`, `payment_status`, `shipping_address`, `created_at`) VALUES
+(1, 2, 34.80, 5.00, 'FPX', 'Paid', 'No. 45, Taman Desa Ilmu, 94300 Kota Samarahan, Sarawak', '2026-10-04 10:15:00'),
+(2, 3, 29.00, 0.00, 'E-Wallet', 'Paid', '18 Lorong Tabuan Jaya, 93350 Kuching, Sarawak', '2026-10-15 14:30:00'),
+(3, 4, 49.70, 5.00, 'Card', 'Paid', 'No. 8, Jalan Batu Kawa, 93250 Kuching, Sarawak', '2026-10-28 09:45:00'),
+(4, 2, 29.00, 0.00, 'FPX', 'Paid', 'No. 45, Taman Desa Ilmu, 94300 Kota Samarahan, Sarawak', '2026-11-10 16:20:00'),
+(5, 4, 44.00, 0.00, 'Bank Transfer', 'Paid', 'No. 8, Jalan Batu Kawa, 93250 Kuching, Sarawak', '2026-11-18 11:10:00'),
+(6, 3, 34.80, 5.00, 'E-Wallet', 'Paid', '18 Lorong Tabuan Jaya, 93350 Kuching, Sarawak', '2026-11-25 19:05:00'),
+(7, 2, 19.90, 5.00, 'FPX', 'Paid', 'No. 45, Taman Desa Ilmu, 94300 Kota Samarahan, Sarawak', '2026-12-01 08:50:00'),
+(8, 4, 43.90, 0.00, 'Card', 'Paid', 'No. 8, Jalan Batu Kawa, 93250 Kuching, Sarawak', '2026-12-05 13:40:00'),
+(9, 3, 34.80, 5.00, 'E-Wallet', 'Paid', '18 Lorong Tabuan Jaya, 93350 Kuching, Sarawak', '2026-12-08 17:15:00'),
+(10, 2, 34.80, 5.00, 'FPX', 'Paid', 'No. 45, Taman Desa Ilmu, 94300 Kota Samarahan, Sarawak', '2026-12-10 12:00:00'),
+(11, 4, 29.00, 0.00, 'FPX', 'Paid', 'No. 8, Jalan Batu Kawa, 93250 Kuching, Sarawak', '2026-12-12 15:30:00'),
+(12, 2, 34.80, 5.00, 'E-Wallet', 'Pending', 'No. 45, Taman Desa Ilmu, 94300 Kota Samarahan, Sarawak', '2026-12-13 10:45:00');
+
+--
+-- Seeded Order Items (18 rows matching orders 1–12 and products 1–6)
+--
+INSERT INTO `order_items` (`order_item_id`, `order_id`, `product_id`, `quantity`, `unit_price`, `subtotal`) VALUES
+(1, 1, 2, 1, 14.90, 14.90),
+(2, 1, 3, 1, 14.90, 14.90),
+(3, 2, 1, 1, 29.00, 29.00),
+(4, 3, 4, 2, 14.90, 29.80),
+(5, 3, 5, 1, 14.90, 14.90),
+(6, 4, 1, 1, 29.00, 29.00),
+(7, 5, 6, 2, 22.00, 44.00),
+(8, 6, 2, 1, 14.90, 14.90),
+(9, 6, 5, 1, 14.90, 14.90),
+(10, 7, 4, 1, 14.90, 14.90),
+(11, 8, 1, 1, 29.00, 29.00),
+(12, 8, 3, 1, 14.90, 14.90),
+(13, 9, 3, 2, 14.90, 29.80),
+(14, 10, 5, 1, 14.90, 14.90),
+(15, 10, 2, 1, 14.90, 14.90),
+(16, 11, 1, 1, 29.00, 29.00),
+(17, 12, 4, 1, 14.90, 14.90),
+(18, 12, 3, 1, 14.90, 14.90);
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;

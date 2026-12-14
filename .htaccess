@@ -1,0 +1,4 @@
+Options -Indexes
+
+ErrorDocument 403 /tmf3873-g05-mindsync/403.php
+ErrorDocument 404 /tmf3873-g05-mindsync/404.php
