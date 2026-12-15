@@ -20,7 +20,8 @@
     <h1>404</h1>
     <h2>Page Not Found</h2>
     <p>The page or resource you requested does not exist or may have been moved.</p>
-    <a href="/tmf3873-g05-mindsync/index.php">Return to MindSync Home</a>
+    <?php $homeUrl = ($_SERVER['HTTP_HOST'] ?? '') === 'localhost' ? '/tmf3873-g05-mindsync/index.php' : '/index.php'; ?>
+    <a href="<?= htmlspecialchars($homeUrl, ENT_QUOTES, 'UTF-8') ?>">Return to MindSync Home</a>
   </div>
 </body>
 </html>

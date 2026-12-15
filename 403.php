@@ -20,7 +20,8 @@
     <h1>403</h1>
     <h2>Access Forbidden</h2>
     <p>You do not have permission to view this directory or protected system file.</p>
-    <a href="/tmf3873-g05-mindsync/index.php">Return to MindSync Home</a>
+    <?php $homeUrl = ($_SERVER['HTTP_HOST'] ?? '') === 'localhost' ? '/tmf3873-g05-mindsync/index.php' : '/index.php'; ?>
+    <a href="<?= htmlspecialchars($homeUrl, ENT_QUOTES, 'UTF-8') ?>">Return to MindSync Home</a>
   </div>
 </body>
 </html>

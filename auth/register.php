@@ -26,7 +26,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $confirm           = (string)($_POST['confirm_password'] ?? '');
 
     if ($old['full_name'] === '' || mb_strlen($old['full_name']) > 100) {
-        $errors[] = 'Full name is required (max 100 characters).';
+    $errors[] = 'Full name is required (max 100 characters).';
+    } elseif (!preg_match('/^[A-Za-z\s]+$/', $old['full_name'])) {
+    $errors[] = 'Full name must contain alphabet letters and spaces only.';
     }
     if (!filter_var($old['email'], FILTER_VALIDATE_EMAIL) || strlen($old['email']) > 120) {
         $errors[] = 'Please enter a valid email address.';
