@@ -6,13 +6,6 @@ require_once __DIR__ . '/_layout.php';
 
 $user = load_member($pdo);
 
-$stmt = $pdo->prepare('SELECT COUNT(*) AS total_orders, COALESCE(SUM(total_amount),0) AS total_spent FROM orders WHERE user_id = ?');
-$stmt->execute([$user['user_id']]);
-$stats = $stmt->fetch();
-
-$stmt = $pdo->prepare('SELECT order_id, total_amount, payment_status, created_at FROM orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 3');
-$stmt->execute([$user['user_id']]);
-$recent = $stmt->fetchAll();
 $flashOk  = $_SESSION['flash_ok'] ?? null;
 $flashErr = $_SESSION['flash_err'] ?? null;
 unset($_SESSION['flash_ok'], $_SESSION['flash_err']);
@@ -36,8 +29,66 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'updat
     header('Location: dashboard.php');
     exit;
 }
+
+$stmt = $pdo->prepare(
+    "SELECT COUNT(*) AS total_orders,
+            COALESCE(SUM(CASE WHEN payment_status != 'Cancelled' THEN total_amount ELSE 0 END), 0) AS total_spent
+       FROM orders
+      WHERE user_id = ?"
+);
+$stmt->execute([$user['user_id']]);
+$stats = $stmt->fetch();
+
+$stmt = $pdo->prepare(
+    'SELECT order_id, total_amount, payment_status, created_at
+       FROM orders
+      WHERE user_id = ?
+      ORDER BY created_at DESC
+      LIMIT 3'
+);
+$stmt->execute([$user['user_id']]);
+$recent = $stmt->fetchAll();
+
 member_header('Welcome, ' . $user['full_name'], 'dashboard');
 ?>
+<?php if ($flashOk): ?><div class="alert ok"><?= e($flashOk) ?></div><?php endif; ?>
+<?php if ($flashErr): ?><div class="alert error"><?= e($flashErr) ?></div><?php endif; ?>
+
+<?php $sub = $user['subscription_status'] ?? 'None'; ?>
+<div class="card">
+    <h2>My Subscription</h2>
+    <p>Status: <span class="badge <?= e($sub) ?>"><?= e($sub) ?></span></p>
+    <?php if ($sub === 'Active'): ?>
+        <form method="post" action="dashboard.php" class="inline">
+            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+            <input type="hidden" name="action" value="update_sub">
+            <input type="hidden" name="new_status" value="Paused">
+            <button type="submit" class="btn-secondary">Pause Subscription</button>
+        </form>
+        <form method="post" action="dashboard.php" class="inline" onsubmit="return confirm('Cancel your monthly subscription?');">
+            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+            <input type="hidden" name="action" value="update_sub">
+            <input type="hidden" name="new_status" value="Cancelled">
+            <button type="submit" class="btn-danger">Cancel Subscription</button>
+        </form>
+    <?php elseif ($sub === 'Paused'): ?>
+        <form method="post" action="dashboard.php" class="inline">
+            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+            <input type="hidden" name="action" value="update_sub">
+            <input type="hidden" name="new_status" value="Active">
+            <button type="submit" class="primary">Resume Subscription</button>
+        </form>
+        <form method="post" action="dashboard.php" class="inline" onsubmit="return confirm('Cancel your monthly subscription?');">
+            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+            <input type="hidden" name="action" value="update_sub">
+            <input type="hidden" name="new_status" value="Cancelled">
+            <button type="submit" class="btn-danger">Cancel Subscription</button>
+        </form>
+    <?php else: ?>
+        <p class="muted">No active monthly plan. <a href="../index.php#plans">Subscribe now</a>.</p>
+    <?php endif; ?>
+</div>
+
 <div class="grid">
     <div class="card"><div class="muted">Orders placed</div><div class="stat"><?= (int)$stats['total_orders'] ?></div></div>
     <div class="card"><div class="muted">Total spent</div><div class="stat">RM <?= number_format((float)$stats['total_spent'], 2) ?></div></div>

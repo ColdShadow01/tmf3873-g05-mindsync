@@ -287,7 +287,7 @@ if ($singlePackCount === 1) {
                         rows="4"
                         required
                         placeholder="Enter your delivery address"
-                    ></textarea>
+                    ><?= e($savedAddress) ?></textarea>
                 </section>
 
                 <section class="card">

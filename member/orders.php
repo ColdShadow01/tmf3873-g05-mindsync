@@ -30,23 +30,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'cance
     header('Location: orders.php');
     exit;
 }
+
 // Orders are always scoped to the logged-in user (prevents viewing others' orders)
-$stmt = $pdo->prepare('SELECT order_id, total_amount, shipping_fee, payment_method, payment_status, created_at
-                       FROM orders WHERE user_id = ? ORDER BY created_at DESC');
+$stmt = $pdo->prepare(
+    'SELECT order_id, total_amount, shipping_fee, payment_method, payment_status, created_at
+       FROM orders
+      WHERE user_id = ?
+      ORDER BY created_at DESC'
+);
 $stmt->execute([$_SESSION['user_id']]);
 $orders = $stmt->fetchAll();
 
 // Optional detail view: ?id=123 (must belong to this user)
-$detail = null; $items = [];
+$detail = null;
+$items  = [];
 $view_id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 if ($view_id) {
     $s = $pdo->prepare('SELECT * FROM orders WHERE order_id = ? AND user_id = ?');
     $s->execute([$view_id, $_SESSION['user_id']]);
     $detail = $s->fetch() ?: null;
     if ($detail) {
-        $s = $pdo->prepare('SELECT p.name, oi.quantity, oi.unit_price, oi.subtotal
-                            FROM order_items oi JOIN products p ON p.product_id = oi.product_id
-                            WHERE oi.order_id = ?');
+        $s = $pdo->prepare(
+            'SELECT p.name, oi.quantity, oi.unit_price, oi.subtotal
+               FROM order_items oi
+               JOIN products p ON p.product_id = oi.product_id
+              WHERE oi.order_id = ?'
+        );
         $s->execute([$view_id]);
         $items = $s->fetchAll();
     }
@@ -54,6 +63,9 @@ if ($view_id) {
 
 member_header('My Orders', 'orders');
 ?>
+<?php if ($flashOk): ?><div class="alert ok"><?= e($flashOk) ?></div><?php endif; ?>
+<?php if ($flashErr): ?><div class="alert error"><?= e($flashErr) ?></div><?php endif; ?>
+
 <?php if ($detail): ?>
 <div class="card">
     <h2>Order #<?= (int)$detail['order_id'] ?></h2>
@@ -88,14 +100,17 @@ member_header('My Orders', 'orders');
                 <td><?= e($o['payment_method']) ?></td>
                 <td>RM <?= number_format((float)$o['total_amount'], 2) ?></td>
                 <td><span class="badge <?= e($o['payment_status']) ?>"><?= e($o['payment_status']) ?></span></td>
-                <td><a href="orders.php?id=<?= (int)$o['order_id'] ?>">View <?php if (in_array($o['payment_status'], ['Pending', 'Paid'], true)): ?>
-    <form method="post" action="orders.php" class="inline" onsubmit="return confirm('Cancel order #<?= (int)$o['order_id'] ?>?');">
-        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-        <input type="hidden" name="action" value="cancel_order">
-        <input type="hidden" name="order_id" value="<?= (int)$o['order_id'] ?>">
-        <button type="submit" class="btn-danger-sm">Cancel</button>
-    </form>
-    <?php endif; ?></a></td>
+                <td>
+                    <a href="orders.php?id=<?= (int)$o['order_id'] ?>">View</a>
+                    <?php if (in_array($o['payment_status'], ['Pending', 'Paid'], true)): ?>
+                        <form method="post" action="orders.php" class="inline" onsubmit="return confirm('Cancel order #<?= (int)$o['order_id'] ?>?');">
+                            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                            <input type="hidden" name="action" value="cancel_order">
+                            <input type="hidden" name="order_id" value="<?= (int)$o['order_id'] ?>">
+                            <button type="submit" class="btn-danger-sm">Cancel</button>
+                        </form>
+                    <?php endif; ?>
+                </td>
             </tr>
         <?php endforeach; ?>
     </table>

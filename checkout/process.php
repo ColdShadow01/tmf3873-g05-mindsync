@@ -1,6 +1,4 @@
 <?php
-session_start();
-
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../config/auth_guard.php';
 require_once __DIR__ . '/../config/mailer.php';
@@ -68,6 +66,7 @@ try {
     // Recalculate order using current database prices
     $subtotal = 0;
     $singlePackCount = 0;
+    $hasMonthlyPlan = false;
     $orderItems = [];
 
     $stmt = $pdo->prepare(
@@ -168,10 +167,10 @@ try {
     }
 
     if ($hasMonthlyPlan) {
-    $subStmt = $pdo->prepare("UPDATE users SET subscription_status = 'Active' WHERE user_id = ?");
-    $subStmt->execute([$userId]);
+        $subStmt = $pdo->prepare("UPDATE users SET subscription_status = 'Active' WHERE user_id = ?");
+        $subStmt->execute([$userId]);
     }
-    
+
     // Save order to database
     $pdo->commit();
 

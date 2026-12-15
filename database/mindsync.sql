@@ -1,4 +1,3 @@
-/*M!999999\- enable the sandbox mode */ 
 -- MariaDB dump 10.19  Distrib 10.11.19-MariaDB, for Win64 (AMD64)
 --
 -- Host: localhost    Database: mindsync_db
@@ -68,7 +67,7 @@ CREATE TABLE `orders` (
   `total_amount` decimal(10,2) NOT NULL,
   `shipping_fee` decimal(10,2) DEFAULT 0.00,
   `payment_method` enum('FPX','E-Wallet','Card','Bank Transfer') NOT NULL DEFAULT 'FPX',
-  `payment_status` enum('Pending','Paid','Failed') NOT NULL DEFAULT 'Paid',
+  `payment_status` enum('Pending','Paid','Failed','Cancelled') NOT NULL DEFAULT 'Paid',
   `shipping_address` text DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`order_id`),
@@ -136,6 +135,8 @@ CREATE TABLE `users` (
   `email` varchar(120) NOT NULL,
   `password_hash` varchar(255) NOT NULL,
   `role` enum('member','admin') NOT NULL DEFAULT 'member',
+  `subscription_status` enum('None','Active','Paused','Cancelled') NOT NULL DEFAULT 'None',
+  `account_status` enum('Active','Deleted') NOT NULL DEFAULT 'Active',
   `form_level` enum('Form 4','Form 5','Parent','Coordinator','Admin') DEFAULT 'Form 5',
   `phone_no` varchar(20) DEFAULT NULL,
   `shipping_address` text DEFAULT NULL,
@@ -154,14 +155,15 @@ LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
 --
 -- Seeded Users (1 Admin + 3 Members)
 --
-INSERT INTO `users` (`user_id`, `full_name`, `email`, `password_hash`, `role`, `form_level`, `phone_no`, `shipping_address`) VALUES
-(1, 'Admin MindSync', 'admin@mindsync.my', '$2y$12$uax1ciFFx3/jX5ICkyuGHep8Ni7.NNrlTRL1OkgTWkPWl3xqIpiE.', 'admin', 'Admin', '012-3456789', 'Lot 12, Jalan Song, 93350 Kuching, Sarawak'),
-(2, 'Aina Sofea', 'aina@student.my', '$2y$12$BTR0LxFdVTx7X6uXtYWQGOv8f6uY.Gey3lOQXGfzDVjREfi8VJbay', 'member', 'Form 5', '013-8812345', 'No. 45, Taman Desa Ilmu, 94300 Kota Samarahan, Sarawak'),
-(3, 'Daniel Hakim', 'daniel@student.my', '$2y$12$BTR0LxFdVTx7X6uXtYWQGOv8f6uY.Gey3lOQXGfzDVjREfi8VJbay', 'member', 'Form 4', '014-6629876', '18 Lorong Tabuan Jaya, 93350 Kuching, Sarawak'),
-(4, 'Puan Faridah', 'faridah@parent.my', '$2y$12$BTR0LxFdVTx7X6uXtYWQGOv8f6uY.Gey3lOQXGfzDVjREfi8VJbay', 'member', 'Parent', '019-8175432', 'No. 8, Jalan Batu Kawa, 93250 Kuching, Sarawak');
+INSERT INTO `users` (`user_id`, `full_name`, `email`, `password_hash`, `role`, `subscription_status`, `account_status`, `form_level`, `phone_no`, `shipping_address`) VALUES
+(1, 'Admin MindSync', 'admin@mindsync.my', '$2y$12$uax1ciFFx3/jX5ICkyuGHep8Ni7.NNrlTRL1OkgTWkPWl3xqIpiE.', 'admin', 'None', 'Active', 'Admin', '012-3456789', 'Lot 12, Jalan Song, 93350 Kuching, Sarawak'),
+(2, 'Aina Sofea', 'aina@student.my', '$2y$12$BTR0LxFdVTx7X6uXtYWQGOv8f6uY.Gey3lOQXGfzDVjREfi8VJbay', 'member', 'Active', 'Active', 'Form 5', '013-8812345', 'No. 45, Taman Desa Ilmu, 94300 Kota Samarahan, Sarawak'),
+(3, 'Daniel Hakim', 'daniel@student.my', '$2y$12$BTR0LxFdVTx7X6uXtYWQGOv8f6uY.Gey3lOQXGfzDVjREfi8VJbay', 'member', 'Active', 'Active', 'Form 4', '014-6629876', '18 Lorong Tabuan Jaya, 93350 Kuching, Sarawak'),
+(4, 'Puan Faridah', 'faridah@parent.my', '$2y$12$BTR0LxFdVTx7X6uXtYWQGOv8f6uY.Gey3lOQXGfzDVjREfi8VJbay', 'member', 'Active', 'Active', 'Parent', '019-8175432', 'No. 8, Jalan Batu Kawa, 93250 Kuching, Sarawak');
 
 --
 -- Seeded Orders (12 orders across Oct, Nov, and Dec 2026)
@@ -212,13 +214,3 @@ INSERT INTO `order_items` (`order_item_id`, `order_id`, `product_id`, `quantity`
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
 -- Dump completed on 2026-12-10 14:56:51
-
-ALTER TABLE orders
-  MODIFY payment_status ENUM('Pending','Paid','Failed','Cancelled') NOT NULL DEFAULT 'Paid';
-
-ALTER TABLE users
-  ADD COLUMN subscription_status ENUM('None','Active','Paused','Cancelled') NOT NULL DEFAULT 'None' AFTER role,
-  ADD COLUMN account_status ENUM('Active','Deleted') NOT NULL DEFAULT 'Active' AFTER subscription_status;
-
--- Mark seeded members who already bought the Monthly Plan as Active
-UPDATE users SET subscription_status = 'Active' WHERE user_id IN (2, 3, 4);

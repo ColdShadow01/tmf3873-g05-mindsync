@@ -1,4 +1,6 @@
 <?php
+date_default_timezone_set('Asia/Kuala_Lumpur');
+
 // Start secure session if not already started
 if (session_status() === PHP_SESSION_NONE) {
     session_set_cookie_params([
