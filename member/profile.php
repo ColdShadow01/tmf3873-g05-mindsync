@@ -19,7 +19,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $phone   = trim((string)($_POST['phone_no'] ?? ''));
     $address = trim((string)($_POST['shipping_address'] ?? ''));
 
-    if ($name === '' || mb_strlen($name) > 100)  $errors[] = 'Full name is required (max 100 characters).';
+    if ($name === '' || mb_strlen($name) > 100) {
+    $errors[] = 'Full name is required (max 100 characters).';
+    } elseif (!preg_match('/^[A-Za-z\s]+$/', $name)) {
+    $errors[] = 'Full name must contain alphabet letters and spaces only.';
+    }
     if (!in_array($level, $allowed_levels, true)) $errors[] = 'Please choose a valid level.';
     if ($phone !== '' && !preg_match('/^[0-9+\-\s]{7,20}$/', $phone)) $errors[] = 'Phone number format is invalid.';
     if (mb_strlen($address) > 500)               $errors[] = 'Address is too long (max 500 characters).';

@@ -1,10 +1,11 @@
-
 <?php
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../config/auth_guard.php';
 
 require_login('../auth/login.php');
-
+$addrStmt = $pdo->prepare('SELECT shipping_address FROM users WHERE user_id = ?');
+$addrStmt->execute([$_SESSION['user_id']]);
+$savedAddress = (string)($addrStmt->fetchColumn() ?: '');
 $cart = $_SESSION['cart'] ?? [];
 
 if (empty($cart) || !is_array($cart)) {

@@ -4,7 +4,16 @@ require_once __DIR__ . '/../config/auth_guard.php';
 require_once __DIR__ . '/_layout.php';
 
 function redirect_by_role(string $role): void {
-    header('Location: ' . ($role === 'admin' ? '../admin/index.php' : '../member/dashboard.php'));
+    if ($role === 'admin') {
+        header('Location: ../admin/index.php');
+        exit;
+    }
+    if (($_SESSION['after_login'] ?? '') === 'checkout') {
+        unset($_SESSION['after_login']);
+        header('Location: ../checkout/index.php');
+        exit;
+    }
+    header('Location: ../member/dashboard.php');
     exit;
 }
 

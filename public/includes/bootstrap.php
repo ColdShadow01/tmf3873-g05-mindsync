@@ -44,6 +44,6 @@ if (!function_exists('is_logged_in')) {
 if (!function_exists('account_url')) {
     function account_url($base = '')
     {
-        return $base . ((($_SESSION['role'] ?? '') === 'admin') ? 'admin/index.php' : 'member/index.php');
+        return $base . ((($_SESSION['role'] ?? '') === 'admin') ? 'admin/index.php' : 'member/dashboard.php');
     }
 }
