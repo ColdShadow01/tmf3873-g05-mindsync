@@ -4,6 +4,32 @@ require_once __DIR__ . '/../config/auth_guard.php';
 require_role('member');
 require_once __DIR__ . '/_layout.php';
 
+$flashOk  = $_SESSION['flash_ok'] ?? null;
+$flashErr = $_SESSION['flash_err'] ?? null;
+unset($_SESSION['flash_ok'], $_SESSION['flash_err']);
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'cancel_order') {
+    if (!verify_csrf($_POST['csrf_token'] ?? null)) {
+        $_SESSION['flash_err'] = 'Invalid session token.';
+    } else {
+        $cancelId = filter_input(INPUT_POST, 'order_id', FILTER_VALIDATE_INT);
+        if ($cancelId) {
+            $upd = $pdo->prepare(
+                "UPDATE orders
+                    SET payment_status = 'Cancelled'
+                  WHERE order_id = ? AND user_id = ? AND payment_status IN ('Pending', 'Paid')"
+            );
+            $upd->execute([$cancelId, $_SESSION['user_id']]);
+            if ($upd->rowCount() > 0) {
+                $_SESSION['flash_ok'] = 'Order #' . $cancelId . ' has been cancelled.';
+            } else {
+                $_SESSION['flash_err'] = 'Unable to cancel this order.';
+            }
+        }
+    }
+    header('Location: orders.php');
+    exit;
+}
 // Orders are always scoped to the logged-in user (prevents viewing others' orders)
 $stmt = $pdo->prepare('SELECT order_id, total_amount, shipping_fee, payment_method, payment_status, created_at
                        FROM orders WHERE user_id = ? ORDER BY created_at DESC');
@@ -62,7 +88,14 @@ member_header('My Orders', 'orders');
                 <td><?= e($o['payment_method']) ?></td>
                 <td>RM <?= number_format((float)$o['total_amount'], 2) ?></td>
                 <td><span class="badge <?= e($o['payment_status']) ?>"><?= e($o['payment_status']) ?></span></td>
-                <td><a href="orders.php?id=<?= (int)$o['order_id'] ?>">View</a></td>
+                <td><a href="orders.php?id=<?= (int)$o['order_id'] ?>">View <?php if (in_array($o['payment_status'], ['Pending', 'Paid'], true)): ?>
+    <form method="post" action="orders.php" class="inline" onsubmit="return confirm('Cancel order #<?= (int)$o['order_id'] ?>?');">
+        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+        <input type="hidden" name="action" value="cancel_order">
+        <input type="hidden" name="order_id" value="<?= (int)$o['order_id'] ?>">
+        <button type="submit" class="btn-danger-sm">Cancel</button>
+    </form>
+    <?php endif; ?></a></td>
             </tr>
         <?php endforeach; ?>
     </table>

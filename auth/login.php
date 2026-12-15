@@ -40,19 +40,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $email    = strtolower(trim((string)($_POST['email'] ?? '')));
         $password = (string)($_POST['password'] ?? '');
 
-        $stmt = $pdo->prepare('SELECT user_id, full_name, password_hash, role FROM users WHERE email = ? LIMIT 1');
+        $stmt = $pdo->prepare('SELECT user_id, full_name, password_hash, role, account_status FROM users WHERE email = ? LIMIT 1');        
         $stmt->execute([$email]);
         $user = $stmt->fetch();
 
         // password_verify against a dummy hash when user is missing keeps timing similar
         $hash = $user['password_hash'] ?? '$2y$10$zm02/yz.ar3ItOmp1aVD3e4LlDvKs9aFC0u0mYHqj1Xm0sWTC8DGq';
         if ($user && password_verify($password, $hash)) {
+            if (($user['account_status'] ?? 'Active') !== 'Active') {
+                 $errors[] = 'This account has been deleted.';
+            } else {
             session_regenerate_id(true);
             unset($_SESSION['login_attempts'], $_SESSION['login_locked_until']);
             $_SESSION['user_id']   = (int)$user['user_id'];
             $_SESSION['role']      = $user['role'];
             $_SESSION['full_name'] = $user['full_name'];
             redirect_by_role($user['role']);
+            }
         }
 
         $_SESSION['login_attempts'] = (int)($_SESSION['login_attempts'] ?? 0) + 1;

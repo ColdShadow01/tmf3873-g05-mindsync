@@ -11,6 +11,35 @@ $ok     = $_SESSION['flash_ok'] ?? null;
 unset($_SESSION['flash_ok']);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (($_POST['action'] ?? '') === 'delete_account') {
+    if (!verify_csrf($_POST['csrf_token'] ?? null)) {
+        $errors[] = 'Invalid session token. Please refresh and try again.';
+    } else {
+        $confirmPass = (string)($_POST['delete_password'] ?? '');
+        $pwStmt = $pdo->prepare('SELECT password_hash FROM users WHERE user_id = ?');
+        $pwStmt->execute([$user['user_id']]);
+        $hash = $pwStmt->fetchColumn();
+
+        if (!$hash || !password_verify($confirmPass, $hash)) {
+            $errors[] = 'Incorrect password. Account was not deleted.';
+        } else {
+            $del = $pdo->prepare(
+                "UPDATE users
+                    SET account_status = 'Deleted', subscription_status = 'Cancelled'
+                  WHERE user_id = ?"
+            );
+            $del->execute([$user['user_id']]);
+
+            $_SESSION = [];
+            session_destroy();
+            session_start();
+            $_SESSION['flash_ok'] = 'Your account has been deleted.';
+            header('Location: ../auth/login.php');
+            exit;
+        }
+    }
+} else {
+    // keep your existing profile update code inside this else block
     if (!verify_csrf($_POST['csrf_token'] ?? null)) {
         $errors[] = 'Invalid session token. Please refresh the page and try again.';
     }
@@ -39,6 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // keep what the user typed
     $user['full_name'] = $name; $user['form_level'] = $level;
     $user['phone_no'] = $phone; $user['shipping_address'] = $address;
+    }
 }
 
 member_header('My Profile', 'profile');
@@ -71,6 +101,17 @@ member_header('My Profile', 'profile');
         <textarea id="shipping_address" name="shipping_address" rows="3" maxlength="500"><?= e($user['shipping_address']) ?></textarea>
 
         <button type="submit" class="primary">Save changes</button>
+    </form>
+</div>
+<div class="card danger-zone">
+    <h2>Delete Account</h2>
+    <p class="muted">Deleting your account will cancel any active subscription and disable login permanently.</p>
+    <form method="post" action="profile.php" onsubmit="return confirm('Are you sure you want to permanently delete your account?');">
+        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+        <input type="hidden" name="action" value="delete_account">
+        <label for="delete_password">Confirm your password to delete</label>
+        <input id="delete_password" type="password" name="delete_password" required>
+        <button type="submit" class="btn-danger">Delete My Account</button>
     </form>
 </div>
 <?php member_footer();

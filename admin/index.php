@@ -1,5 +1,5 @@
 <?php
-// Admin Dashboard: Analytics (Chart.js), Transaction Filters & PDF Report, Product CRUD, Members List
+// Admin Dashboard: Analytics (Chart.js), Transaction Filters & PDF Report, Product CRUD, Members & Statuses
 require_once __DIR__ . '/../config/auth_guard.php';
 require_once __DIR__ . '/../config/db.php';
 
@@ -122,18 +122,30 @@ if ($period === 'daily') {
 // ---------- queries ----------
 try {
     // Filtered KPIs for the selected period
-    $sales   = (float) one($pdo, "SELECT COALESCE(SUM(total_amount),0) FROM orders WHERE payment_status = ? AND created_at >= ?", ['Paid', $sinceDate]);
-    $orders  = (int)   one($pdo, "SELECT COUNT(*) FROM orders WHERE payment_status = ? AND created_at >= ?", ['Paid', $sinceDate]);
-    $pending = (int)   one($pdo, "SELECT COUNT(*) FROM orders WHERE payment_status = ? AND created_at >= ?", ['Pending', $sinceDate]);
-    $average = $orders > 0 ? $sales / $orders : 0;
+    $sales     = (float) one($pdo, "SELECT COALESCE(SUM(total_amount),0) FROM orders WHERE payment_status = ? AND created_at >= ?", ['Paid', $sinceDate]);
+    $orders    = (int)   one($pdo, "SELECT COUNT(*) FROM orders WHERE payment_status = ? AND created_at >= ?", ['Paid', $sinceDate]);
+    $pending   = (int)   one($pdo, "SELECT COUNT(*) FROM orders WHERE payment_status = ? AND created_at >= ?", ['Pending', $sinceDate]);
+    $cancelled = (int)   one($pdo, "SELECT COUNT(*) FROM orders WHERE payment_status = ? AND created_at >= ?", ['Cancelled', $sinceDate]);
+    $average   = $orders > 0 ? $sales / $orders : 0;
 
-    // Registered members (Read)
+    // Registered members (Read — includes subscription & account status)
     $membersList = run($pdo,
-        "SELECT user_id, full_name, email, form_level, phone_no, created_at
+        "SELECT user_id, full_name, email, form_level, phone_no,
+                subscription_status, account_status, created_at
            FROM users
           WHERE role = ?
           ORDER BY created_at DESC", ['member']);
     $memberCount = count($membersList);
+
+    $activeMemberCount  = 0;
+    $deletedMemberCount = 0;
+    foreach ($membersList as $m) {
+        if (($m['account_status'] ?? 'Active') === 'Active') {
+            $activeMemberCount++;
+        } else {
+            $deletedMemberCount++;
+        }
+    }
 
     // Products list (Read for CRUD)
     $productsList = run($pdo,
@@ -294,8 +306,9 @@ $chartPayload = [
     <section class="kpis" aria-label="Key metrics">
       <div class="card"><span class="mini-title">Paid sales (<?= e($period) ?>)</span><strong class="big"><?= e(rm($sales)) ?></strong></div>
       <div class="card"><span class="mini-title">Paid orders</span><strong class="big"><?= e((string)$orders) ?></strong>
-        <span class="note"><?= e((string)$pending) ?> pending</span></div>
-      <div class="card"><span class="mini-title">Registered members</span><strong class="big"><?= e((string)$memberCount) ?></strong></div>
+        <span class="note"><?= e((string)$pending) ?> pending &middot; <?= e((string)$cancelled) ?> cancelled</span></div>
+      <div class="card"><span class="mini-title">Active members</span><strong class="big"><?= e((string)$activeMemberCount) ?></strong>
+        <span class="note"><?= e((string)$deletedMemberCount) ?> deleted</span></div>
       <div class="card"><span class="mini-title">Average order</span><strong class="big"><?= e(rm($average)) ?></strong></div>
     </section>
 
@@ -451,7 +464,7 @@ $chartPayload = [
     <section class="card section-gap no-print" id="members">
       <div class="card-head">
         <h2>Registered member accounts</h2>
-        <span class="muted"><?= $memberCount ?> member(s)</span>
+        <span class="muted"><?= $activeMemberCount ?> active &middot; <?= $deletedMemberCount ?> deleted (<?= $memberCount ?> total)</span>
       </div>
       <?php if (!$membersList): ?>
         <p class="empty">No registered members yet.</p>
@@ -465,17 +478,25 @@ $chartPayload = [
                 <th>Email</th>
                 <th>Level</th>
                 <th>Phone</th>
+                <th>Subscription</th>
+                <th>Account</th>
                 <th>Joined</th>
               </tr>
             </thead>
             <tbody>
               <?php foreach ($membersList as $m): ?>
+                <?php
+                  $subStatus = $m['subscription_status'] ?? 'None';
+                  $accStatus = $m['account_status'] ?? 'Active';
+                ?>
                 <tr>
                   <td>#<?= (int)$m['user_id'] ?></td>
                   <td><?= e($m['full_name']) ?></td>
                   <td><?= e($m['email']) ?></td>
                   <td><?= e($m['form_level']) ?></td>
                   <td><?= e($m['phone_no'] ?: '—') ?></td>
+                  <td><span class="pill <?= e(strtolower($subStatus)) ?>"><?= e($subStatus) ?></span></td>
+                  <td><span class="pill <?= e(strtolower($accStatus)) ?>"><?= e($accStatus) ?></span></td>
                   <td><?= e(date('d M Y', strtotime($m['created_at']))) ?></td>
                 </tr>
               <?php endforeach; ?>

@@ -212,3 +212,13 @@ INSERT INTO `order_items` (`order_item_id`, `order_id`, `product_id`, `quantity`
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
 -- Dump completed on 2026-12-10 14:56:51
+
+ALTER TABLE orders
+  MODIFY payment_status ENUM('Pending','Paid','Failed','Cancelled') NOT NULL DEFAULT 'Paid';
+
+ALTER TABLE users
+  ADD COLUMN subscription_status ENUM('None','Active','Paused','Cancelled') NOT NULL DEFAULT 'None' AFTER role,
+  ADD COLUMN account_status ENUM('Active','Deleted') NOT NULL DEFAULT 'Active' AFTER subscription_status;
+
+-- Mark seeded members who already bought the Monthly Plan as Active
+UPDATE users SET subscription_status = 'Active' WHERE user_id IN (2, 3, 4);

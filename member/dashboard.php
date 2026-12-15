@@ -13,7 +13,29 @@ $stats = $stmt->fetch();
 $stmt = $pdo->prepare('SELECT order_id, total_amount, payment_status, created_at FROM orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 3');
 $stmt->execute([$user['user_id']]);
 $recent = $stmt->fetchAll();
+$flashOk  = $_SESSION['flash_ok'] ?? null;
+$flashErr = $_SESSION['flash_err'] ?? null;
+unset($_SESSION['flash_ok'], $_SESSION['flash_err']);
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'update_sub') {
+    if (!verify_csrf($_POST['csrf_token'] ?? null)) {
+        $_SESSION['flash_err'] = 'Invalid session token. Please try again.';
+    } else {
+        $next    = (string)($_POST['new_status'] ?? '');
+        $current = $user['subscription_status'] ?? 'None';
+        $allowed = [];
+        if ($current === 'Active') { $allowed = ['Paused', 'Cancelled']; }
+        if ($current === 'Paused') { $allowed = ['Active', 'Cancelled']; }
+
+        if (in_array($next, $allowed, true)) {
+            $upd = $pdo->prepare('UPDATE users SET subscription_status = ? WHERE user_id = ?');
+            $upd->execute([$next, $user['user_id']]);
+            $_SESSION['flash_ok'] = 'Subscription status updated to ' . $next . '.';
+        }
+    }
+    header('Location: dashboard.php');
+    exit;
+}
 member_header('Welcome, ' . $user['full_name'], 'dashboard');
 ?>
 <div class="grid">

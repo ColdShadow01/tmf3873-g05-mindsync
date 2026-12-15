@@ -39,10 +39,15 @@ function member_footer(): void { ?>
 <?php }
 
 function load_member(PDO $pdo): array {
-    $stmt = $pdo->prepare('SELECT user_id, full_name, email, role, form_level, phone_no, shipping_address, created_at FROM users WHERE user_id = ?');
+    $stmt = $pdo->prepare(
+        'SELECT user_id, full_name, email, role, subscription_status, account_status,
+                form_level, phone_no, shipping_address, created_at
+           FROM users
+          WHERE user_id = ?'
+    );
     $stmt->execute([$_SESSION['user_id']]);
     $u = $stmt->fetch();
-    if (!$u) { // account deleted while logged in
+    if (!$u || ($u['account_status'] ?? 'Active') !== 'Active') {
         session_destroy();
         header('Location: ../auth/login.php');
         exit;

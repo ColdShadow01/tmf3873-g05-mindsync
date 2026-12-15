@@ -100,6 +100,9 @@ try {
         if ($product['category'] === 'Single Pack') {
             $singlePackCount += $quantity;
         }
+        if ($product['category'] === 'Monthly Plan') {
+            $hasMonthlyPlan = true;
+        }
 
         $orderItems[] = [
             'product_id' => $productId,
@@ -164,6 +167,11 @@ try {
         ]);
     }
 
+    if ($hasMonthlyPlan) {
+    $subStmt = $pdo->prepare("UPDATE users SET subscription_status = 'Active' WHERE user_id = ?");
+    $subStmt->execute([$userId]);
+    }
+    
     // Save order to database
     $pdo->commit();
 
