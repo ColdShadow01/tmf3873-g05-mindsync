@@ -26,9 +26,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $confirm           = (string)($_POST['confirm_password'] ?? '');
 
     if ($old['full_name'] === '' || mb_strlen($old['full_name']) > 100) {
-    $errors[] = 'Full name is required (max 100 characters).';
+        $errors[] = 'Full name is required (max 100 characters).';
     } elseif (!preg_match('/^[A-Za-z\s]+$/', $old['full_name'])) {
-    $errors[] = 'Full name must contain alphabet letters and spaces only.';
+        $errors[] = 'Full name must contain alphabet letters and spaces only.';
     }
     if (!filter_var($old['email'], FILTER_VALIDATE_EMAIL) || strlen($old['email']) > 120) {
         $errors[] = 'Please enter a valid email address.';
@@ -74,6 +74,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 auth_header('Create your account');
 ?>
+<div role="note" aria-label="Academic prototype notice" style="margin: 0 0 16px; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(217, 119, 6, 0.45); border-left: 4px solid #d97706; background: rgba(245, 158, 11, 0.12); color: inherit; font-size: 0.85rem; line-height: 1.45;">
+    <strong>MindSync Academic Demo</strong> &mdash; Universiti Malaysia Sarawak (UNIMAS), TMF3973 Web Application Development. This is a student coursework prototype; please do not reuse real banking or primary account passwords.
+</div>
+
 <?php foreach ($errors as $err): ?>
     <div class="alert error"><?= e($err) ?></div>
 <?php endforeach; ?>

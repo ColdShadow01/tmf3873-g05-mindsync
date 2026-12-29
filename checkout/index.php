@@ -132,7 +132,32 @@ if ($singlePackCount === 1) {
 
         .subtitle {
             color: #718096;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
+        }
+
+        .proto-banner {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin: 0 0 24px;
+            padding: 14px 16px;
+            border-radius: 10px;
+            border: 1px solid #d97706;
+            border-left: 4px solid #d97706;
+            background: #fffbeb;
+            color: #78350f;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .proto-banner strong {
+            color: #92400e;
+        }
+
+        .proto-banner svg {
+            flex-shrink: 0;
+            margin-top: 2px;
+            color: #d97706;
         }
 
         .checkout {
@@ -171,12 +196,21 @@ if ($singlePackCount === 1) {
         }
 
         .payment {
-            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 12px 0;
+            padding: 11px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
             font-size: 14px;
+            font-weight: normal;
+            cursor: pointer;
         }
 
         .payment input {
-            margin-right: 8px;
+            margin: 0;
+            flex-shrink: 0;
         }
 
         .item, .summary-row {
@@ -190,6 +224,17 @@ if ($singlePackCount === 1) {
         .muted {
             color: #718096;
             font-size: 13px;
+        }
+
+        .proto-inline {
+            margin: 16px 0 0;
+            padding: 10px 12px;
+            border-radius: 7px;
+            border: 1px solid #fde68a;
+            background: #fffbeb;
+            color: #78350f;
+            font-size: 13px;
+            line-height: 1.45;
         }
 
         .total {
@@ -259,7 +304,19 @@ if ($singlePackCount === 1) {
     <a href="../index.php" class="back">← Back to shopping</a>
 
     <h1>Checkout</h1>
-    <p class="subtitle">Review your order and complete your payment.</p>
+    <p class="subtitle">Review your order and complete your simulated payment.</p>
+
+    <div class="proto-banner" role="note" aria-label="Academic prototype disclaimer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <div>
+            <strong>Academic Prototype &mdash; Simulated Payment Only:</strong>
+            This MindSync checkout is a coursework demo for <strong>TMF3973 Web Application Development</strong> at Universiti Malaysia Sarawak (UNIMAS). No real money is charged &mdash; do <strong>not</strong> enter real banking, card, or financial details.
+        </div>
+    </div>
 
     <form method="POST" action="process.php">
 
@@ -291,7 +348,7 @@ if ($singlePackCount === 1) {
                 </section>
 
                 <section class="card">
-                    <h2>Payment Method</h2>
+                    <h2>Payment Method (Simulated)</h2>
 
                     <label class="payment">
                         <input
@@ -300,7 +357,7 @@ if ($singlePackCount === 1) {
                             value="FPX"
                             required
                         >
-                        FPX Online Banking
+                        <span><strong>Simulated FPX Online Banking</strong> &mdash; demo only</span>
                     </label>
 
                     <label class="payment">
@@ -309,7 +366,7 @@ if ($singlePackCount === 1) {
                             name="payment_method"
                             value="E-Wallet"
                         >
-                        E-Wallet
+                        <span><strong>Simulated E-Wallet</strong> &mdash; demo only</span>
                     </label>
 
                     <label class="payment">
@@ -318,12 +375,11 @@ if ($singlePackCount === 1) {
                             name="payment_method"
                             value="Card"
                         >
-                        Debit / Credit Card
+                        <span><strong>Simulated Debit / Credit Card</strong> &mdash; no card number required</span>
                     </label>
 
-                    <p class="muted">
-                        This is a dummy payment simulation.
-                        No actual money will be deducted.
+                    <p class="proto-inline">
+                        This is a dummy payment simulation for academic grading only. No actual payment gateway is connected and no money will be deducted.
                     </p>
                 </section>
 
@@ -382,7 +438,7 @@ if ($singlePackCount === 1) {
                     </div>
 
                     <button type="submit">
-                        Complete Payment
+                        Complete Simulated Payment
                     </button>
 
                 </section>
@@ -395,7 +451,7 @@ if ($singlePackCount === 1) {
 </main>
 
 <footer>
-    © <?= date('Y') ?> MindSync. Short notes. Big marks.
+    © <?= date('Y') ?> MindSync &mdash; Academic Prototype (UNIMAS TMF3973). Short notes. Big marks.
 </footer>
 
 </body>
