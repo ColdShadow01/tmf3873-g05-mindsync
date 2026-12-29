@@ -102,12 +102,17 @@ auth_header('Create your account');
     <input id="phone_no" name="phone_no" maxlength="20" value="<?= e($old['phone_no']) ?>">
 
     <label for="password">Password</label>
-    <input id="password" type="password" name="password" maxlength="8" required>
+    <div class="pw-wrap">
+        <input id="password" type="password" name="password" maxlength="8" required>
+        <button type="button" class="pw-toggle" data-target="password" aria-label="Toggle password visibility" aria-pressed="false">Show</button>
+    </div>
     <div class="hint">6-8 chars, 1 uppercase, 1 number, 1 special character, no spaces.</div>
 
     <label for="confirm_password">Confirm password</label>
-    <input id="confirm_password" type="password" name="confirm_password" maxlength="8" required>
-
+    <div class="pw-wrap">
+        <input id="confirm_password" type="password" name="confirm_password" maxlength="8" required>
+        <button type="button" class="pw-toggle" data-target="confirm_password" aria-label="Toggle confirm password visibility" aria-pressed="false">Show</button>
+    </div>
     <button type="submit">Register</button>
 </form>
 <p class="links">Already have an account? <a href="login.php">Log in</a></p>

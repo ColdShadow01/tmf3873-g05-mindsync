@@ -89,7 +89,10 @@ auth_header('Log in');
     <input id="email" type="email" name="email" maxlength="120" required value="<?= e($email) ?>">
 
     <label for="password">Password</label>
-    <input id="password" type="password" name="password" required>
+    <div class="pw-wrap">
+        <input id="password" type="password" name="password" required>
+        <button type="button" class="pw-toggle" data-target="password" aria-label="Toggle password visibility" aria-pressed="false">Show</button>
+    </div>
 
     <button type="submit">Log in</button>
 </form>

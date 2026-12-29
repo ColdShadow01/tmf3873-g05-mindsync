@@ -18,6 +18,18 @@ function auth_header(string $title): void { ?>
 
 function auth_footer(): void { ?>
 </main>
+<script>
+document.querySelectorAll('.pw-toggle').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var input = document.getElementById(btn.getAttribute('data-target'));
+        if (!input) return;
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.textContent = show ? 'Hide' : 'Show';
+        btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+    });
+});
+</script>
 </body>
 </html>
 <?php }

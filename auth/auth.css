@@ -15,3 +15,7 @@ button:hover,.btn:hover{background:#4338ca}
 .hint{font-size:.8rem;color:#6b7280;margin-top:4px}
 .links{margin-top:16px;font-size:.9rem;text-align:center}
 .links a{color:#4f46e5}
+.pw-wrap{position:relative;display:flex;align-items:center}
+.pw-wrap input{padding-right:64px}
+.pw-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:auto;margin:0;padding:4px 10px;border:1px solid #d1d5db;border-radius:6px;background:#f9fafb;color:#374151;font-size:.8rem;font-weight:600;cursor:pointer}
+.pw-toggle:hover{background:#eef2ff;color:#4f46e5;border-color:#c7d2fe}
